@@ -214,6 +214,8 @@ class _ArDiscoveryScreenState extends State<ArDiscoveryScreen> {
   Widget _buildViewer(BuildContext context) {
     // Only reached after the bundled model has been checked.
     final modelSource = 'assets/models/${widget.location.arModel}';
+    final showMission =
+        widget.location.arModel != LocationModel.daladaMaligawaArModel;
 
     return Scaffold(
       appBar: AppBar(
@@ -266,168 +268,173 @@ class _ArDiscoveryScreenState extends State<ArDiscoveryScreen> {
           ),
 
           // 2. AR Mission Quest Objective Banner
-          SafeArea(
-            child: Container(
-              margin: const EdgeInsets.all(12),
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: AppColors.onMint.withValues(alpha: 0.4),
+          if (showMission)
+            SafeArea(
+              child: Container(
+                margin: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: AppColors.onMint.withValues(alpha: 0.4),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.textPrimary.withValues(alpha: 0.08),
+                      blurRadius: 8,
+                    ),
+                  ],
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.textPrimary.withValues(alpha: 0.08),
-                    blurRadius: 8,
-                  ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: AppColors.onMint.withValues(alpha: 0.2),
-                      shape: BoxShape.circle,
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: AppColors.onMint.withValues(alpha: 0.2),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.explore_rounded,
+                        color: AppColors.goldInk,
+                        size: 24,
+                      ),
                     ),
-                    child: const Icon(
-                      Icons.explore_rounded,
-                      color: AppColors.goldInk,
-                      size: 24,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text(
-                              'AR Expedition Mission',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                              ),
-                            ),
-                            Text(
-                              '${_discoveredHotspots.length} / 3 Found',
-                              style: const TextStyle(
-                                color: AppColors.goldInk,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          _missionCompleted
-                              ? 'Mission Accomplished! +50 XP Earned'
-                              : 'Tap the 3 historical hotspots below to inspect and earn +50 XP!',
-                          style: TextStyle(
-                            color: _missionCompleted
-                                ? AppColors.success
-                                : AppColors.textSecondary,
-                            fontSize: 14,
-                            fontWeight: _missionCompleted
-                                ? FontWeight.bold
-                                : FontWeight.normal,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          // 3. Bottom Hotspots Bar
-          Positioned(
-            bottom: 20,
-            left: 16,
-            right: 16,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              decoration: BoxDecoration(
-                color: AppColors.surface.withValues(alpha: 0.95),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.surfaceElevated),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.textPrimary.withValues(alpha: 0.08),
-                    blurRadius: 8,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text(
-                    'Explore Architectural Points of Interest',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: List.generate(_sigiriyaHotspots.length, (idx) {
-                      final spot = _sigiriyaHotspots[idx];
-                      final isFound = _discoveredHotspots.contains(idx);
-
-                      return GestureDetector(
-                        onTap: () => _onTapHotspot(idx),
-                        child: Column(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: isFound
-                                    ? AppColors.success.withValues(alpha: 0.2)
-                                    : AppColors.surfaceElevated,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: isFound
-                                      ? AppColors.success
-                                      : Colors.transparent,
-                                  width: 1.5,
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const Text(
+                                'AR Expedition Mission',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
                                 ),
                               ),
-                              child: Text(
-                                spot['icon']!,
-                                style: const TextStyle(fontSize: 20),
+                              Text(
+                                '${_discoveredHotspots.length} / 3 Found',
+                                style: const TextStyle(
+                                  color: AppColors.goldInk,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                ),
                               ),
+                            ],
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            _missionCompleted
+                                ? 'Mission Accomplished! +50 XP Earned'
+                                : 'Tap the 3 historical hotspots below to inspect and earn +50 XP!',
+                            style: TextStyle(
+                              color: _missionCompleted
+                                  ? AppColors.success
+                                  : AppColors.textSecondary,
+                              fontSize: 14,
+                              fontWeight: _missionCompleted
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
                             ),
-                            const SizedBox(height: 4),
-                            Text(
-                              spot['title']!.split(' ').first,
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: isFound
-                                    ? FontWeight.bold
-                                    : FontWeight.normal,
-                                color: isFound
-                                    ? AppColors.success
-                                    : AppColors.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    }),
-                  ),
-                ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
+
+          // 3. Bottom Hotspots Bar
+          if (showMission)
+            Positioned(
+              bottom: 20,
+              left: 16,
+              right: 16,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.surface.withValues(alpha: 0.95),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.surfaceElevated),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.textPrimary.withValues(alpha: 0.08),
+                      blurRadius: 8,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      'Explore Architectural Points of Interest',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: List.generate(_sigiriyaHotspots.length, (idx) {
+                        final spot = _sigiriyaHotspots[idx];
+                        final isFound = _discoveredHotspots.contains(idx);
+
+                        return GestureDetector(
+                          onTap: () => _onTapHotspot(idx),
+                          child: Column(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: isFound
+                                      ? AppColors.success.withValues(alpha: 0.2)
+                                      : AppColors.surfaceElevated,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: isFound
+                                        ? AppColors.success
+                                        : Colors.transparent,
+                                    width: 1.5,
+                                  ),
+                                ),
+                                child: Text(
+                                  spot['icon']!,
+                                  style: const TextStyle(fontSize: 20),
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                spot['title']!.split(' ').first,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: isFound
+                                      ? FontWeight.bold
+                                      : FontWeight.normal,
+                                  color: isFound
+                                      ? AppColors.success
+                                      : AppColors.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }),
+                    ),
+                  ],
+                ),
+              ),
+            ),
         ],
       ),
     );
