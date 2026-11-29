@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "26153404371",
+    "project_id": "lankanquest-1d35f",
+    "storage_bucket": "lankanquest-1d35f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:26153404371:android:925e047651ea289b289126",
+        "android_client_info": {
+          "package_name": "com.lankaquest.lankanquest"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "26153404371-1iali250ub17v6t5rdvfk861bh1s08sl.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.lankaquest.lankanquest",
+            "certificate_hash": "ac5168b69b70e994c7c7fa4f178df3282c6d2e5a"
+          }
+        },
+        {
+          "client_id": "26153404371-o83s820qs2m80buqgmp4iqene4skdev7.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA_0CamPx5HreZuSP7VbeEeQte-trtKDdw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "26153404371-o83s820qs2m80buqgmp4iqene4skdev7.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
