@@ -11,6 +11,8 @@ enum LocationCategory {
 }
 
 class LocationModel {
+  static const daladaMaligawaArModel = 'sri_dalada_maligawa.glb';
+
   final String id;
   final String name;
   final String sinhalaName;
@@ -59,9 +61,19 @@ class LocationModel {
   }
 
   factory LocationModel.fromMap(Map<String, dynamic> map, String id) {
+    final name = map['name'] as String? ?? 'Historical Site';
+    final isDaladaMaligawa =
+        id == 'dalada_maligawa' ||
+        id == 'sri_dalada_maligawa' ||
+        const {
+          'dalada maligawa',
+          'sri dalada maligawa',
+          'temple of the sacred tooth relic',
+          'temple of the tooth',
+        }.contains(name.trim().toLowerCase());
     return LocationModel(
       id: id,
-      name: map['name'] as String? ?? 'Historical Site',
+      name: name,
       sinhalaName: map['sinhalaName'] as String? ?? '',
       district: map['district'] as String? ?? 'Sri Lanka',
       category: parseCategory(map['category']),
@@ -76,7 +88,9 @@ class LocationModel {
       description: map['description'] as String? ?? '',
       difficulty: map['difficulty'] as String? ?? 'Medium',
       imageUrl: map['imageUrl'] as String? ?? '',
-      arModel: map['arModel'] as String?,
+      arModel: isDaladaMaligawa
+          ? daladaMaligawaArModel
+          : map['arModel'] as String?,
     );
   }
 

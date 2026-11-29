@@ -25,8 +25,9 @@ service cloud.firestore {
     }
     function difficulty(value) { return value in ['beginner','intermediate','advanced']; }
     function validGameLevels(g) {
-      return g is map && g.keys().hasOnly(['kingdomQuiz','photo','map','timeline'])
+      return g is map && g.keys().hasOnly(['kingdomQuiz','quizzes','photo','map','timeline'])
         && (!('kingdomQuiz' in g) || difficulty(g.kingdomQuiz))
+        && (!('quizzes' in g) || difficulty(g.quizzes))
         && (!('photo' in g) || difficulty(g.photo))
         && (!('map' in g) || difficulty(g.map))
         && (!('timeline' in g) || difficulty(g.timeline));
@@ -45,8 +46,9 @@ service cloud.firestore {
         && d.learning.assessment is list && d.learning.assessment.size() <= 6
         && d.learning.assessment.hasOnly([0,1,2])
         && d.learning.recentResults is map
-        && d.learning.recentResults.keys().hasOnly(['kingdomQuiz','photo','map','timeline'])
+        && d.learning.recentResults.keys().hasOnly(['kingdomQuiz','quizzes','photo','map','timeline'])
         && (!('kingdomQuiz' in d.learning.recentResults) || validResults(d.learning.recentResults.kingdomQuiz))
+        && (!('quizzes' in d.learning.recentResults) || validResults(d.learning.recentResults.quizzes))
         && (!('photo' in d.learning.recentResults) || validResults(d.learning.recentResults.photo))
         && (!('map' in d.learning.recentResults) || validResults(d.learning.recentResults.map))
         && (!('timeline' in d.learning.recentResults) || validResults(d.learning.recentResults.timeline)));
@@ -110,8 +112,9 @@ service cloud.firestore {
         && !('completedPodcastIds' in request.resource.data)
         && (request.resource.data.email == request.auth.token.get('email', '')
           || (request.auth.token.firebase.sign_in_provider == 'anonymous' && request.resource.data.email == 'guest@lankaquest.lk'));
-      allow update: if signedIn() && validLearning(request.resource.data)
-        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['learning']) || owner(uid));
+      allow update: if signedIn()
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['learning'])
+          || (owner(uid) && validLearning(request.resource.data)));
       match /discoveries/{id} {
         allow read: if owner(uid) && profileExists(uid);
         allow create, update: if owner(uid) && profileExists(uid) && validDiscovery(request.resource.data, id);

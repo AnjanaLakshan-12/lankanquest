@@ -13,7 +13,7 @@ async function check(label, path, uid, data, expected = 200) {
   assert.equal(response.status, expected, `${label}: ${await response.text()}`);
   count++;
 }
-const learning = {startingLevel:'beginner',onboardingComplete:false,choiceMade:true,games:{},assessment:[],recentResults:{}};
+const learning = {startingLevel:'beginner',onboardingComplete:false,onboardingVersion:0,choiceMade:true,games:{},assessment:[],recentResults:{}};
 const user = {name:'Learner',email:'learner@example.com',xp:0,level:1,levelTitle:'Explorer',streak:1,avatarId:'avatar_scout',explorerCode:'LQ-NEW',friendIds:[],createdAt:new Date().toISOString(),learning};
 await check('new signup with level', 'users/learner','learner', user);
 await check('resume partial assessment', 'users/learner','learner', {...user,learning:{...learning,assessment:[2,1]}});
@@ -25,6 +25,15 @@ await check('invalid recent results', 'users/learner','learner', {...user,learni
 await check('other player cannot change level', 'users/learner','someone-else', {...user,learning:{...learning,startingLevel:'advanced'}},403);
 await check('finish and set per-game level', 'users/learner','learner', {...user,learning:{...learning,onboardingComplete:true,games:{photo:'advanced'},recentResults:{photo:[true,false]}}});
 await check('explicit starter completion', 'users/learner','learner', {...user,learning:{...learning,onboardingComplete:true,onboardingVersion:1}});
+const starterGames = {kingdomQuiz:'advanced',quizzes:'advanced',photo:'advanced',map:'advanced',timeline:'advanced'};
+const finishedStarter = {...learning,startingLevel:'advanced',onboardingComplete:true,onboardingVersion:1,games:starterGames};
+await check('finish starter with every app game', 'users/learner','learner', {...user,learning:{...finishedStarter,assessment:[2,2,1,2,2,2]}});
+await check('save Grade 11 quiz results after the starter', 'users/learner','learner', {...user,learning:{...finishedStarter,recentResults:{quizzes:[true,false]}}});
+await check('invalid Grade 11 quiz level', 'users/learner','learner', {...user,learning:{...finishedStarter,games:{...starterGames,quizzes:'expert'}}},403);
+await check('invalid Grade 11 quiz results', 'users/learner','learner', {...user,learning:{...finishedStarter,recentResults:{quizzes:[1]}}},403);
+const skipUser = {...user,email:'skipper@example.com'};
+await check('new player before skipping', 'users/skipper','skipper', {...skipUser,learning:{...learning,choiceMade:false}});
+await check('skip starter with every app game', 'users/skipper','skipper', {...skipUser,learning:finishedStarter});
 await check('incomplete starter cannot claim completion version', 'users/learner','learner', {...user,learning:{...learning,onboardingVersion:1}},403);
 await check('unsupported completion version', 'users/learner','learner', {...user,learning:{...learning,onboardingComplete:true,onboardingVersion:2}},403);
 await check('room difficulty', 'matches/difficulty-test','learner', {hostId:'learner',difficulty:'beginner',currentRound:1});

@@ -45,7 +45,7 @@ class AuthService {
       ),
       id: firebaseUser.uid,
       name: name.trim(),
-      email: email.trim(),
+      email: firebaseUser.email ?? email.trim(),
       xp: 0,
       level: 1,
       levelTitle: 'Explorer',
@@ -62,6 +62,9 @@ class AuthService {
 
     return newUser;
   }
+
+  Future<void> sendPasswordResetEmail(String email) =>
+      _auth.sendPasswordResetEmail(email: email.trim());
 
   /// Sign in with Email & Password
   Future<UserModel> loginWithEmailPassword({
@@ -81,11 +84,12 @@ class AuthService {
     }
 
     // Fallback if profile doesn't exist yet
+    final profileEmail = firebaseUser.email ?? email.trim();
     final defaultUser = UserModel(
       learning: const LearningProfile.newPlayer(),
       id: firebaseUser.uid,
-      name: email.split('@').first,
-      email: email,
+      name: profileEmail.split('@').first,
+      email: profileEmail,
       avatarId: 'avatar_scout',
       createdAt: DateTime.now(),
     );

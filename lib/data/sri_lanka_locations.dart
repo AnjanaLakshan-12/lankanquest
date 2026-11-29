@@ -90,6 +90,7 @@ final List<LocationModel> defaultStarterLocations = [
     difficulty: 'Easy',
     imageUrl:
         'https://images.unsplash.com/photo-1586861635167-e5223aadc9fe?auto=format&fit=crop&w=800&q=80',
+    arModel: LocationModel.daladaMaligawaArModel,
   ),
 
   // 6. History / Colonial Heritage
