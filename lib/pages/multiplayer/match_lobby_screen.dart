@@ -1,0 +1,372 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../config/app_colors.dart';
+import '../../models/match_model.dart';
+import '../../services/multiplayer_service.dart';
+import '../../state/auth_provider.dart';
+import 'multiplayer_battle_screen.dart';
+
+class MatchLobbyScreen extends StatefulWidget {
+  final String matchId;
+  final bool isHost;
+
+  const MatchLobbyScreen({
+    super.key,
+    required this.matchId,
+    required this.isHost,
+  });
+
+  @override
+  State<MatchLobbyScreen> createState() => _MatchLobbyScreenState();
+}
+
+class _MatchLobbyScreenState extends State<MatchLobbyScreen> {
+  final MultiplayerService _multiplayerService = MultiplayerService();
+  bool _isStarting = false;
+
+  void _startMatch() async {
+    setState(() => _isStarting = true);
+    await _multiplayerService.startMatch(widget.matchId);
+  }
+
+  void _leaveLobby() async {
+    final authProvider = context.read<AuthProvider>();
+    final userId = authProvider.currentUser?.id ?? '';
+    await _multiplayerService.leaveMatch(
+      matchId: widget.matchId,
+      userId: userId,
+    );
+    if (mounted) {
+      Navigator.pop(context);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<MatchModel?>(
+      stream: _multiplayerService.streamMatch(widget.matchId),
+      builder: (context, matchSnapshot) {
+        final match = matchSnapshot.data;
+
+        // When match starts, automatically transition all players to battle screen
+        if (match != null && match.status == MatchStatus.playing) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                builder: (_) => MultiplayerBattleScreen(
+                  matchId: widget.matchId,
+                  isHost: widget.isHost,
+                ),
+              ),
+            );
+          });
+        }
+
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text('Match Lobby'),
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back_rounded),
+              onPressed: _leaveLobby,
+            ),
+          ),
+          body: Padding(
+            padding: const EdgeInsets.all(20.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Room Code Card
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 24,
+                    horizontal: 16,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: AppColors.onMint.withValues(alpha: 0.4),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.textPrimary.withValues(alpha: 0.08),
+                        blurRadius: 8,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    children: [
+                      const Text(
+                        'ROOM CODE',
+                        style: TextStyle(
+                          fontSize: 14,
+                          letterSpacing: 2,
+                          color: AppColors.textSecondary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      SelectableText(
+                        match?.roomCode ?? '------',
+                        style: const TextStyle(
+                          fontSize: 36,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 6,
+                          color: AppColors.goldInk,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Share this code with your friends to join!',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+
+                // Match Settings summary
+                Wrap(
+                  alignment: WrapAlignment.spaceAround,
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _buildMetaChip(
+                      icon: Icons.sports_esports_rounded,
+                      label: match?.gameModeLabel ?? 'Map Expedition',
+                    ),
+                    _buildMetaChip(
+                      icon: Icons.repeat_rounded,
+                      label:
+                          '${match?.totalRounds ?? 3} Rounds · ${match?.difficulty.label ?? 'Intermediate'}',
+                    ),
+                    _buildMetaChip(
+                      icon: Icons.category_rounded,
+                      label: match?.category ?? 'All Categories',
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+
+                // Players List Header
+                const Text(
+                  'Players in Lobby',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 12),
+
+                // Real-time Players List
+                Expanded(
+                  child: StreamBuilder<List<MatchPlayerModel>>(
+                    stream: _multiplayerService.streamMatchPlayers(
+                      widget.matchId,
+                    ),
+                    builder: (context, playersSnapshot) {
+                      final players = playersSnapshot.data ?? [];
+
+                      if (players.isEmpty) {
+                        return const Center(
+                          child: CircularProgressIndicator(
+                            color: AppColors.goldInk,
+                          ),
+                        );
+                      }
+
+                      return ListView.builder(
+                        itemCount: players.length,
+                        itemBuilder: (context, index) {
+                          final player = players[index];
+                          final isPlayerHost = player.id == match?.hostId;
+
+                          return Container(
+                            margin: const EdgeInsets.only(bottom: 10),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 12,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.surface,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: isPlayerHost
+                                    ? AppColors.accentGold.withValues(
+                                        alpha: 0.4,
+                                      )
+                                    : AppColors.surfaceElevated,
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                CircleAvatar(
+                                  backgroundColor: isPlayerHost
+                                      ? AppColors.accentGold.withValues(
+                                          alpha: 0.2,
+                                        )
+                                      : AppColors.primaryLight.withValues(
+                                          alpha: 0.2,
+                                        ),
+                                  child: Text(
+                                    player.name.isNotEmpty
+                                        ? player.name[0]
+                                        : '?',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      color: isPlayerHost
+                                          ? AppColors.primary
+                                          : AppColors.primaryLight,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        player.name,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 15,
+                                        ),
+                                      ),
+                                      Text(
+                                        isPlayerHost
+                                            ? '👑 Room Host'
+                                            : 'Challenger',
+                                        style: TextStyle(
+                                          color: isPlayerHost
+                                              ? AppColors.primary
+                                              : AppColors.textSecondary,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.success.withValues(
+                                      alpha: 0.15,
+                                    ),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: const Text(
+                                    'Ready',
+                                    style: TextStyle(
+                                      color: AppColors.success,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  ),
+                ),
+
+                // Host Start Button / Guest Waiting Indicator
+                if (widget.isHost) ...[
+                  ElevatedButton(
+                    onPressed: _isStarting ? null : _startMatch,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    child: _isStarting
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AppColors.onPrimary,
+                            ),
+                          )
+                        : const Text(
+                            'Start Multiplayer Match',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                  ),
+                ] else ...[
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: AppColors.surfaceElevated),
+                    ),
+                    child: const Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors.goldInk,
+                          ),
+                        ),
+                        SizedBox(width: 12),
+                        Text(
+                          'Waiting for host to start...',
+                          style: TextStyle(
+                            color: AppColors.goldInk,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildMetaChip({required IconData icon, required String label}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.surfaceElevated),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: AppColors.onMint),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+          ),
+        ],
+      ),
+    );
+  }
+}
