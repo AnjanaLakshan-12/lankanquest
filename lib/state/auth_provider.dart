@@ -134,8 +134,14 @@ class AuthProvider extends ChangeNotifier {
       _errorMessage = _getReadableAuthErrorMessage(e.code);
       _setLoading(false);
       return false;
+    } on FirebaseException catch (e) {
+      _errorMessage = e.code == 'permission-denied'
+          ? 'Your sign-in was created, but the app could not save your player profile. Try signing in with the same email and password.'
+          : 'Your sign-in was created, but profile setup failed. Try signing in to finish setup.';
+      _setLoading(false);
+      return false;
     } catch (e) {
-      _errorMessage = 'Unable to connect. Check your connection and try again.';
+      _errorMessage = 'Account setup failed. Please try again.';
       _setLoading(false);
       return false;
     }
@@ -155,10 +161,37 @@ class AuthProvider extends ChangeNotifier {
       _errorMessage = _getReadableAuthErrorMessage(e.code);
       _setLoading(false);
       return false;
-    } catch (e) {
-      _errorMessage = 'Unable to connect. Check your connection and try again.';
+    } on FirebaseException catch (e) {
+      _errorMessage = e.code == 'permission-denied'
+          ? 'Signed in, but the app could not access your player profile. Please contact support.'
+          : 'Signed in, but your player profile could not be loaded. Try again.';
       _setLoading(false);
       return false;
+    } catch (e) {
+      _errorMessage = 'Could not finish signing in. Please try again.';
+      _setLoading(false);
+      return false;
+    }
+  }
+
+  Future<bool> sendPasswordResetEmail(String email) async {
+    _errorMessage = null;
+    _setLoading(true);
+    try {
+      await _authService.sendPasswordResetEmail(email);
+      return true;
+    } on FirebaseAuthException catch (error) {
+      if (error.code == 'user-not-found') return true;
+      _errorMessage = switch (error.code) {
+        'invalid-email' => 'Please enter a valid email address.',
+        'network-request-failed' => 'Check your connection and try again.',
+        'too-many-requests' =>
+          'Too many reset requests. Please wait and try again.',
+        _ => 'Could not request a reset link. Please try again.',
+      };
+      return false;
+    } finally {
+      _setLoading(false);
     }
   }
 
@@ -307,14 +340,15 @@ class AuthProvider extends ChangeNotifier {
   String _getReadableAuthErrorMessage(String code) {
     switch (code) {
       case 'user-not-found':
-        return 'No student account found with this email.';
       case 'wrong-password':
       case 'invalid-credential':
-        return 'Incorrect password or email. Please check your details.';
+        return 'Check your email and password, or tap Forgot password.';
       case 'email-already-in-use':
         return 'An account already exists with this email address.';
       case 'invalid-email':
         return 'Please enter a valid email address.';
+      case 'network-request-failed':
+        return 'Unable to connect. Check your connection and try again.';
       case 'weak-password':
         return 'Password should be at least 6 characters.';
       default:

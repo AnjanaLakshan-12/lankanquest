@@ -4,6 +4,7 @@ import '../../config/landmark_images.dart';
 
 import 'package:provider/provider.dart';
 
+import '../../components/common/lankaquest_logo.dart';
 import '../../config/app_colors.dart';
 import '../../data/sri_lanka_locations.dart';
 import '../../state/auth_provider.dart';
@@ -18,6 +19,7 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
+  final _emailFieldKey = GlobalKey<FormFieldState<String>>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
@@ -48,6 +50,45 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       );
     }
+  }
+
+  Future<void> _resetPassword() async {
+    if (!_emailFieldKey.currentState!.validate()) return;
+
+    final authProvider = context.read<AuthProvider>();
+    final email = _emailController.text.trim();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Reset password'),
+        content: Text('Send a password reset link to $email?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Send reset link'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true || authProvider.isLoading) return;
+
+    final success = await authProvider.sendPasswordResetEmail(email);
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          success
+              ? 'If an account exists for this email, check your inbox and spam folder for a reset link.'
+              : authProvider.errorMessage!,
+        ),
+        backgroundColor: success ? null : AppColors.error,
+      ),
+    );
   }
 
   void _continueWithGoogle() async {
@@ -134,26 +175,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          // App Emblem / Badge
-                          Align(
+                          const Align(
                             alignment: Alignment.centerLeft,
-                            child: Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: AppColors.surface.withValues(alpha: 0.8),
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: AppColors.onMint.withValues(
-                                    alpha: 0.4,
-                                  ),
-                                ),
-                              ),
-                              child: const Icon(
-                                Icons.fort_rounded,
-                                size: 32,
-                                color: AppColors.onMint,
-                              ),
-                            ),
+                            child: LankaQuestLogo(size: 56),
                           ),
                           const SizedBox(height: 16),
 
@@ -213,6 +237,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                                 const SizedBox(height: 8),
                                 TextFormField(
+                                  key: _emailFieldKey,
                                   controller: _emailController,
                                   autofillHints: const [AutofillHints.email],
                                   textInputAction: TextInputAction.next,
@@ -308,7 +333,15 @@ class _LoginScreenState extends State<LoginScreen> {
                                     return null;
                                   },
                                 ),
-                                const SizedBox(height: 24),
+                                Align(
+                                  alignment: Alignment.centerRight,
+                                  child: TextButton(
+                                    onPressed: authProvider.isLoading
+                                        ? null
+                                        : _resetPassword,
+                                    child: const Text('Forgot password?'),
+                                  ),
+                                ),
 
                                 // Sign In Button
                                 ElevatedButton(

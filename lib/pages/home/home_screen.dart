@@ -5,10 +5,12 @@ import 'package:provider/provider.dart';
 import '../../config/app_colors.dart';
 import '../../services/feedback_service.dart';
 import '../../components/common/heritage_photo.dart';
+import '../../components/common/lankaquest_logo.dart';
 import '../../components/common/quest_ui.dart';
 import '../../data/heritage_podcasts.dart';
 import '../../data/sri_lanka_locations.dart';
 import '../../models/badge_model.dart';
+import '../../models/location_model.dart';
 import '../../services/adaptive_ai_service.dart';
 import '../../services/badge_service.dart';
 import '../../services/discovery_content_service.dart';
@@ -134,22 +136,11 @@ class _HomeScreenState extends State<HomeScreen> {
     final progress = (xp - (level - 1) * 500).clamp(0, 500);
     return Scaffold(
       appBar: AppBar(
-        title: Row(
+        title: const Row(
           children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: AppColors.lavenderSurface,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(
-                Icons.explore_outlined,
-                color: AppColors.primary,
-                size: 22,
-              ),
-            ),
-            const SizedBox(width: 9),
-            const Flexible(
+            LankaQuestLogo(size: 38),
+            SizedBox(width: 9),
+            Flexible(
               child: Text(
                 'LankaQuest',
                 maxLines: 1,
@@ -447,9 +438,17 @@ class _HomeScreenState extends State<HomeScreen> {
                         icon: Icons.view_in_ar_rounded,
                         title: 'AR discovery',
                         subtitle: 'Inspect a landmark up close',
-                        onTap: () => _open(
-                          ArDiscoveryScreen(location: sriLankaLocations.first),
-                        ),
+                        onTap: () {
+                          bool isTemple(LocationModel location) =>
+                              location.arModel ==
+                              LocationModel.daladaMaligawaArModel;
+                          final location = sriLankaLocations.firstWhere(
+                            isTemple,
+                            orElse: () =>
+                                defaultStarterLocations.firstWhere(isTemple),
+                          );
+                          _open(ArDiscoveryScreen(location: location));
+                        },
                       ),
                       const Divider(height: 1, indent: 74),
                       QuestNavRow(
