@@ -13,7 +13,10 @@ const landmarkImages = <String, String>{
   'mahaweli_river': 'assets/images/mahaweliganga.jpg',
 };
 
-String? bundledLandmarkImage(String id, String name) {
+String? bundledLandmarkImage(String id, String name) =>
+    landmarkImages[canonicalLandmarkId(id, name)];
+
+String? canonicalLandmarkId(String id, String name) {
   String normalize(String value) =>
       value.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
 
@@ -43,8 +46,7 @@ String? bundledLandmarkImage(String id, String name) {
     'mahaweliriverperadeniya': 'mahaweli_river',
     'mahaweliganga': 'mahaweli_river',
   };
-  final key = aliases[normalize(id)] ?? aliases[normalize(name)];
-  return landmarkImages[key];
+  return aliases[normalize(id)] ?? aliases[normalize(name)];
 }
 
 ImageProvider heritageImageProvider(String source) =>

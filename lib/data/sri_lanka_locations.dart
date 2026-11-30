@@ -149,6 +149,7 @@ final List<LocationModel> defaultStarterLocations = [
         'A magnificent rock temple in Polonnaruwa carved from a single granite cliff, featuring four monumental Buddha images in seated, standing, and reclining postures.',
     difficulty: 'Medium',
     imageUrl: 'assets/images/galviharaya.jpg',
+    arModel: LocationModel.galViharaArModel,
   ),
 
   const LocationModel(
