@@ -6,12 +6,11 @@ import '../../components/common/difficulty_picker.dart';
 import '../../components/common/quest_ui.dart';
 import '../../models/difficulty_model.dart';
 import '../../services/feedback_service.dart';
-import '../../data/heritage_podcasts.dart';
-import '../../data/sri_lanka_locations.dart';
 import '../../models/avatar_model.dart';
 import '../../models/badge_model.dart';
 import '../../models/user_model.dart';
 import '../../services/badge_service.dart';
+import '../../services/discovery_content_service.dart';
 import '../../services/game_service.dart';
 import '../../state/auth_provider.dart';
 import '../conservation/conservation_fund_screen.dart';
@@ -241,7 +240,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
     final user = auth.currentUser;
-    final discovered = sriLankaLocations
+    final content = context.watch<DiscoveryContentService>();
+    final locations = content.locations;
+    final discovered = locations
         .where((p) => GameService.isDiscovered(p.id))
         .length;
     final badgeCount = lankaQuestBadgeCatalog
@@ -295,7 +296,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   progressFraction: progressFraction,
                   nextLevelThreshold: nextLevelThreshold,
                   discoveredCount: discovered,
-                  totalLocations: sriLankaLocations.length,
+                  totalLocations: locations.length,
                   badgeCount: badgeCount,
                   totalBadges: lankaQuestBadgeCatalog.length,
                 ),
@@ -319,7 +320,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         icon: Icons.museum_rounded,
                         title: 'Discovery Museum',
                         subtitle:
-                            '$discovered of ${sriLankaLocations.length} ancient sites unlocked',
+                            '$discovered of ${locations.length} ancient sites unlocked',
                         onTap: () {
                           FeedbackService.buttonClick();
                           Navigator.push(
@@ -335,7 +336,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         icon: Icons.headphones_rounded,
                         title: 'Heritage Podcasts',
                         subtitle:
-                            '${heritagePodcastCatalog.length} audio chronicles across Sri Lanka',
+                            '${content.podcasts.length} audio chronicles across Sri Lanka',
                         mint: true,
                         onTap: () {
                           FeedbackService.buttonClick();

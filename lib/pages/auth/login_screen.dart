@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../components/common/lankaquest_logo.dart';
 import '../../config/app_colors.dart';
 import '../../data/sri_lanka_locations.dart';
+import '../../services/discovery_content_service.dart';
 import '../../state/auth_provider.dart';
 import 'register_screen.dart';
 
@@ -126,7 +127,10 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
-    final backgroundImage = sriLankaLocations.first.imageUrl;
+    final locations =
+        context.watch<DiscoveryContentService?>()?.locations ??
+        defaultStarterLocations;
+    final backgroundImage = locations.first.imageUrl;
 
     return Scaffold(
       body: Stack(

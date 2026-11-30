@@ -7,7 +7,6 @@ import '../../services/feedback_service.dart';
 import '../../components/common/heritage_photo.dart';
 import '../../components/common/lankaquest_logo.dart';
 import '../../components/common/quest_ui.dart';
-import '../../data/heritage_podcasts.dart';
 import '../../data/sri_lanka_locations.dart';
 import '../../models/badge_model.dart';
 import '../../models/location_model.dart';
@@ -118,19 +117,18 @@ class _HomeScreenState extends State<HomeScreen> {
   );
   @override
   Widget build(BuildContext context) {
-    context.watch<DiscoveryContentService>();
+    final content = context.watch<DiscoveryContentService>();
+    final locations = content.locations;
     final user = context.watch<AuthProvider>().currentUser;
-    final count = sriLankaLocations
-        .where((l) => GameService.isDiscovered(l.id))
-        .length;
-    final next = sriLankaLocations.firstWhere(
+    final count = locations.where((l) => GameService.isDiscovered(l.id)).length;
+    final next = locations.firstWhere(
       (l) => !GameService.isDiscovered(l.id),
-      orElse: () => sriLankaLocations.first,
+      orElse: () => locations.first,
     );
     final badges = lankaQuestBadgeCatalog
         .where((b) => BadgeService.isBadgeUnlocked(b.id))
         .length;
-    final rec = _aiService.generatePersonalizedRecommendation();
+    final rec = _aiService.generatePersonalizedRecommendation(locations);
     final level = user?.level ?? 1;
     final xp = user?.xp ?? 0;
     final progress = (xp - (level - 1) * 500).clamp(0, 500);
@@ -261,7 +259,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         children: [
                           _stat('$xp', 'total XP'),
                           _stat(
-                            '$count / ${sriLankaLocations.length}',
+                            '$count / ${locations.length}',
                             'discoveries',
                           ),
                           _stat('$badges', 'badges'),
@@ -278,7 +276,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   onAction: widget.onNavigateToPlay,
                 ),
                 SizedBox(
-                  height: 184,
+                  height: 120 + MediaQuery.textScalerOf(context).scale(64),
                   child: ListView(
                     scrollDirection: Axis.horizontal,
                     physics: const BouncingScrollPhysics(),
@@ -375,7 +373,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   _open(FindItGameScreen(targetLocation: next)),
                               icon: const Icon(Icons.explore_outlined),
                               label: Text(
-                                count == sriLankaLocations.length
+                                count == locations.length
                                     ? 'Practise this expedition'
                                     : 'Launch expedition',
                               ),
@@ -421,7 +419,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         icon: Icons.museum_rounded,
                         title: 'Discovery Museum',
                         subtitle:
-                            '$count of ${sriLankaLocations.length} sites discovered',
+                            '$count of ${locations.length} sites discovered',
                         onTap: () => _open(const DiscoveryCollectionScreen()),
                       ),
                       const Divider(height: 1, indent: 74),
@@ -442,7 +440,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           bool isTemple(LocationModel location) =>
                               location.arModel ==
                               LocationModel.daladaMaligawaArModel;
-                          final location = sriLankaLocations.firstWhere(
+                          final location = locations.firstWhere(
                             isTemple,
                             orElse: () =>
                                 defaultStarterLocations.firstWhere(isTemple),
@@ -455,7 +453,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         icon: Icons.headphones_rounded,
                         title: 'Heritage Podcasts',
                         subtitle:
-                            '${heritagePodcastCatalog.length} audio chronicles · Listen & learn',
+                            '${content.podcasts.length} audio chronicles · Listen & learn',
                         mint: true,
                         onTap: () => _open(const PodcastsScreen()),
                       ),

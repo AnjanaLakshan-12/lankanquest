@@ -15,7 +15,8 @@
   - [Firebase & Firestore](#firebase--firestore)
   - [PayHere Sandbox Checkout](#payhere-sandbox-checkout)
 - [Testing](#testing)
-- [Documentation](#documentation)
+- [Kingdom Quiz Sources](#kingdom-quiz-sources)
+- [Assignment Materials](#assignment-materials)
 
 ---
 
@@ -30,11 +31,11 @@
 - **Find It**: Timed map-pinning challenges with difficulty-scaled timers and distance tolerances.
 - **Identify It**: Landmark photo recognition challenges (featuring cropped-image mode on Advanced difficulty).
 - **Timeline**: Chronological ordering of Sri Lankan historical events (3, 4, or 6 events depending on difficulty).
-- **Kingdom Quiz**: 45-question bank across **Anuradhapura**, **Polonnaruwa**, **Kandy**, and **All Kingdoms** (5 questions per kingdom across Beginner, Intermediate, and Advanced levels) with answer explanations, atomic XP rewards, and Scholar badges.
+- **Kingdom Quiz**: A 45-question bank across Anuradhapura, Polonnaruwa, and Kandy, with five questions per kingdom at each difficulty. Sessions present five questions with answer explanations. Each correct answer earns 20 XP, and a perfect single-kingdom run unlocks its Scholar badge. A Firestore completion receipt prevents duplicate rewards on retry.
 - **Grade 11 History Quiz**: Dedicated 60-question MCQ bank aligned with the Grade 11 Sri Lankan & World History syllabus (20 Beginner, 20 Intermediate, 20 Advanced).
 
 ### Adaptive Difficulty & Onboarding
-- **Starter Challenge**: A 6-activity untimed placement flow for new players that recommends a starting difficulty (**Beginner**, **Intermediate**, or **Advanced**).
+- **Starter Challenge**: Six untimed activities recommend a starting difficulty. Progress is saved between activities, and players can skip or choose a different level. Placement grants no XP or badges. Difficulty is separate from the player's XP level.
 - **In-App Adaptive Recommendations**: `AdaptiveAiService` tracks per-category session accuracy to suggest personalized quests and focus areas.
 
 ### Multiplayer, Social & Progression
@@ -58,7 +59,7 @@
 | **3D / AR** | `model_viewer_plus` |
 | **Audio** | `audioplayers` |
 | **Payments (Sandbox)** | `payhere_mobilesdk_flutter`, `crypto` |
-| **UI & Typography** | Material Design, `google_fonts`, bundled `Poppins` font family |
+| **UI & Typography** | Material Design and the bundled Poppins font family |
 
 ---
 
@@ -74,12 +75,10 @@ lankanquest/
 ├── config/
 │   └── payhere.sandbox.example.json
 ├── docs/
-│   ├── difficulty-and-onboarding.md
-│   ├── kingdom-quiz.md
-│   └── payhere-sandbox.md
+│   └── assignment/           # Assignment brief and submission guidelines
 ├── lib/
 │   ├── components/           # Reusable UI, map, startup, and navigation shell widgets
-│   ├── config/               # Theme, colors, strings, Firebase options, image mappings
+│   ├── config/               # Theme, colors, Firebase options, and image mappings
 │   ├── data/                 # Locations, timeline events, podcasts, and quiz datasets
 │   ├── models/               # Data models (user, location, quest, quiz, match, etc.)
 │   ├── pages/                # Feature screens (auth, home, explore, game, ar, social, multiplayer, conservation)
@@ -88,7 +87,7 @@ lankanquest/
 │   ├── utils/                # Geographic distance helpers
 │   └── main.dart             # App entry point
 ├── scripts/                  # PowerShell runner & Firestore emulator rule test scripts
-├── test/                     # Flutter unit/widget tests and golden snapshots
+├── test/                     # Flutter unit and widget tests
 ├── tool/                     # Developer diagnostic utilities
 ├── firebase.json             # Firestore rules & local emulator configuration
 ├── firestore.rules           # Cloud Firestore security rules
@@ -151,7 +150,9 @@ The Conservation Fund checkout uses the native PayHere Flutter SDK in **sandbox 
    flutter build apk --debug --dart-define-from-file=config/payhere.sandbox.local.json
    ```
 
-> **Note:** PayHere sandbox integration is client-side only for testing; no server-side notification receiver or payment verification is implemented. See [docs/payhere-sandbox.md](docs/payhere-sandbox.md) for full details and test card numbers.
+Run `./scripts/run-payhere-sandbox.ps1 -Diagnostic` to test the native checkout independently of Firebase sign-in. Rebuild after changing credentials. For SDK-only testing, `PAYHERE_NOTIFY_URL` can stay empty. The app uses sandbox checkout without a notification receiver or server-side payment verification.
+
+The PayHere interface collects card details. Use the published test cards when demonstrating checkout. If it fails, confirm the sandbox credentials and check that `com.lankaquest.lankanquest` is authorized under **Domains & Credentials**. [PayHere sandbox instructions and test cards](https://support.payhere.lk/sandbox-and-testing) · [Flutter SDK guide](https://support.payhere.lk/api-%26-mobile-sdk/flutter-sdk)
 
 ---
 
@@ -169,6 +170,7 @@ Or run targeted suites:
 flutter test test/kingdom_quiz_test.dart test/game_progress_test.dart
 flutter test test/difficulty_test.dart
 flutter test test/sandbox_checkout_test.dart
+flutter test test/screen_layout_test.dart test/multiplayer_match_test.dart
 ```
 
 ### Firestore Security Rules Tests
@@ -182,9 +184,15 @@ firebase emulators:exec --only firestore --project demo-lankaquest "node scripts
 
 ---
 
-## Documentation
+## Kingdom Quiz Sources
 
-Additional feature and integration documentation is available in `docs/`:
-- [Difficulty & Starter Challenge](docs/difficulty-and-onboarding.md)
-- [Kingdom Quiz](docs/kingdom-quiz.md)
-- [PayHere Sandbox Checkout](docs/payhere-sandbox.md)
+- UNESCO World Heritage Centre. [Anuradhapura](https://whc.unesco.org/en/list/200/), [Polonnaruwa](https://whc.unesco.org/en/list/201/), and [Kandy](https://whc.unesco.org/en/list/450/).
+- Sri Lanka Tourism. [Buddhist places](https://www.srilanka.travel/buddhist-places/attractions).
+- Central Province Tourism. [Dalada Maligawa](https://tourism.cp.gov.lk/en/destination/kandy-district/dalada-maligawa).
+- Temple of the Sacred Tooth Relic. [Events](https://sridaladamaligawa.lk/events/).
+
+## Assignment Materials
+
+- [Assignment brief](docs/assignment/group_AF_final_project.pdf)
+- [Final report guidelines](docs/assignment/Final_Report_Guideline.docx)
+- [Presentation guidelines](docs/assignment/Presentaion_Guidelines.docx)

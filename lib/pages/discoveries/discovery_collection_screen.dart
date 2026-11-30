@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import '../../config/app_colors.dart';
 import '../../components/common/content_layout.dart';
-import '../../data/sri_lanka_locations.dart';
 import '../../models/location_model.dart';
 import '../../services/discovery_content_service.dart';
 import '../../services/game_service.dart';
@@ -22,12 +21,10 @@ class _DiscoveryCollectionScreenState extends State<DiscoveryCollectionScreen> {
   LocationCategory? _category;
   @override
   Widget build(BuildContext context) {
-    context.watch<DiscoveryContentService>();
+    final locations = context.watch<DiscoveryContentService>().locations;
     context.watch<AuthProvider>();
-    final count = sriLankaLocations
-        .where((l) => GameService.isDiscovered(l.id))
-        .length;
-    final places = sriLankaLocations.where(
+    final count = locations.where((l) => GameService.isDiscovered(l.id)).length;
+    final places = locations.where(
       (l) => _category == null || l.category == _category,
     );
     return Scaffold(
@@ -35,7 +32,7 @@ class _DiscoveryCollectionScreenState extends State<DiscoveryCollectionScreen> {
       body: ContentList(
         children: [
           Text(
-            '$count of ${sriLankaLocations.length} places discovered',
+            '$count of ${locations.length} places discovered',
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 8),

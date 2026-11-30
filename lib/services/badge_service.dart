@@ -4,7 +4,10 @@ import '../models/notification_model.dart';
 import 'notification_service.dart';
 
 class BadgeService {
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  BadgeService({FirebaseFirestore? firestore})
+    : _firestore = firestore ?? FirebaseFirestore.instance;
+
+  final FirebaseFirestore _firestore;
 
   // In-memory set of unlocked badge IDs for instant UI reactivity
   static final Set<String> unlockedBadgeIds = {};

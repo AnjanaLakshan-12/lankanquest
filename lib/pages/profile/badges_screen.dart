@@ -9,14 +9,16 @@ import '../../services/badge_service.dart';
 import '../../state/auth_provider.dart';
 
 class BadgesScreen extends StatefulWidget {
-  const BadgesScreen({super.key});
+  const BadgesScreen({super.key, this.badgeService});
+
+  final BadgeService? badgeService;
 
   @override
   State<BadgesScreen> createState() => _BadgesScreenState();
 }
 
 class _BadgesScreenState extends State<BadgesScreen> {
-  final BadgeService _badgeService = BadgeService();
+  late final BadgeService _badgeService = widget.badgeService ?? BadgeService();
   String _selectedCategory = 'All';
   String _statusFilter = 'All'; // 'All', 'Unlocked', 'Locked'
 
@@ -173,12 +175,12 @@ class _BadgesScreenState extends State<BadgesScreen> {
                       const SizedBox(height: 10),
 
                       // Status Quick Tabs (All, Unlocked, Locked)
-                      Row(
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
                         children: [
                           _buildStatusTab('All', totalCount),
-                          const SizedBox(width: 8),
                           _buildStatusTab('Unlocked', unlockedCount),
-                          const SizedBox(width: 8),
                           _buildStatusTab('Locked', totalCount - unlockedCount),
                         ],
                       ),
@@ -217,11 +219,13 @@ class _BadgesScreenState extends State<BadgesScreen> {
                         ),
                       )
                     : SliverGrid(
-                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: 2,
                           crossAxisSpacing: 14,
                           mainAxisSpacing: 14,
-                          childAspectRatio: 0.72,
+                          childAspectRatio:
+                              0.72 * 160 /
+                              (100 + MediaQuery.textScalerOf(context).scale(60)),
                         ),
                         delegate: SliverChildBuilderDelegate(
                           (context, index) {
@@ -365,49 +369,66 @@ class _HeroVaultBanner extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Top Row: Rank Tag & XP Badge
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: AppColors.accentGold.withValues(alpha: 0.6),
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: AppColors.accentGold.withValues(alpha: 0.6),
+                    ),
+                  ),
+                  child: Text(
+                    explorerRank,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
-                child: Text(
-                  explorerRank,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
                   ),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppColors.accentGold,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.flash_on_rounded, size: 14, color: AppColors.goldInk),
-                    const SizedBox(width: 4),
-                    Text(
-                      '+$totalXpEarned XP',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
+                  decoration: BoxDecoration(
+                    color: AppColors.accentGold,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.flash_on_rounded,
+                        size: 14,
                         color: AppColors.goldInk,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 4),
+                      Text(
+                        '+$totalXpEarned XP',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.goldInk,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: 18),
 

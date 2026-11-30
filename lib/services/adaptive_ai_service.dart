@@ -1,4 +1,3 @@
-import '../data/sri_lanka_locations.dart';
 import '../models/ai_recommendation_model.dart';
 import '../models/location_model.dart';
 
@@ -27,10 +26,12 @@ class AdaptiveAiService {
 
   /// In-app Adaptive Learning Engine:
   /// Analyzes strengths & weaknesses and generates personalized quest recommendations.
-  AiRecommendationModel generatePersonalizedRecommendation() {
+  AiRecommendationModel generatePersonalizedRecommendation(
+    List<LocationModel> locations,
+  ) {
     final accuracy = categoryMastery;
     if (accuracy.isEmpty) {
-      final location = sriLankaLocations.first;
+      final location = locations.first;
       return AiRecommendationModel(
         weakestCategory: '',
         weakestAccuracy: 0,
@@ -61,9 +62,9 @@ class AdaptiveAiService {
     });
 
     // 2. Select flagship location for the weakest category
-    final recommendedLocation = sriLankaLocations.firstWhere(
+    final recommendedLocation = locations.firstWhere(
       (loc) => loc.category == weakestCategory,
-      orElse: () => sriLankaLocations.first,
+      orElse: () => locations.first,
     );
 
     // 3. Compute Adaptive Difficulty
