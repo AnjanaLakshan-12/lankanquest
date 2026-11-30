@@ -39,7 +39,6 @@ class _ArDiscoveryScreenState extends State<ArDiscoveryScreen> {
     }
   }
 
-  // Interactive 3D hotspots discovered by player
   final Set<int> _discoveredHotspots = {};
   bool _missionCompleted = false;
 
@@ -68,7 +67,6 @@ class _ArDiscoveryScreenState extends State<ArDiscoveryScreen> {
 
     final hotspot = _sigiriyaHotspots[index];
 
-    // Check if player unlocked all 3 points
     if (_discoveredHotspots.length >= 3 && !_missionCompleted) {
       setState(() => _missionCompleted = true);
 
@@ -254,7 +252,6 @@ class _ArDiscoveryScreenState extends State<ArDiscoveryScreen> {
       ),
       body: Stack(
         children: [
-          // 1. Interactive 3D Model Viewer with Google AR Core
           ModelViewer(
             src: modelSource,
             alt: '3D Model of ${widget.location.name}',
@@ -262,12 +259,11 @@ class _ArDiscoveryScreenState extends State<ArDiscoveryScreen> {
             arModes: const ['scene-viewer', 'quick-look', 'webxr'],
             autoRotate: true,
             cameraControls: true,
-            backgroundColor: AppColors.background, // AppColors.background
+            backgroundColor: AppColors.background,
             shadowIntensity: 1,
             exposure: 1,
           ),
 
-          // 2. AR Mission Quest Objective Banner
           if (showMission)
             SafeArea(
               child: Container(
@@ -349,7 +345,6 @@ class _ArDiscoveryScreenState extends State<ArDiscoveryScreen> {
               ),
             ),
 
-          // 3. Bottom Hotspots Bar
           if (showMission)
             Positioned(
               bottom: 20,

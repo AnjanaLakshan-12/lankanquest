@@ -4,7 +4,7 @@ import '../../config/landmark_images.dart';
 
 import '../../config/app_colors.dart';
 
-/// A consistent crop and quiet, explicit loading/offline state for site media.
+/// Displays landmark photos with placeholders for loading and errors.
 class HeritagePhoto extends StatelessWidget {
   const HeritagePhoto({
     super.key,

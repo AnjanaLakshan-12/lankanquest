@@ -136,14 +136,12 @@ class _LoginScreenState extends State<LoginScreen> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // 1. Full-screen Heritage Background Image
           Image(
             image: heritageImageProvider(backgroundImage),
             fit: BoxFit.cover,
             errorBuilder: (_, _, _) => Container(color: AppColors.background),
           ),
 
-          // 2. Immersive Dual-layer Gradient Overlay for readability
           Container(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -159,7 +157,6 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ),
 
-          // 3. Login Content Container
           SafeArea(
             child: Center(
               child: Container(
@@ -185,7 +182,6 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                           const SizedBox(height: 16),
 
-                          // Title & Tagline
                           Text(
                             'LankaQuest',
                             textAlign: TextAlign.start,
@@ -209,7 +205,6 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                           const SizedBox(height: 32),
 
-                          // Glassmorphic Card Container for Form Fields
                           Container(
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
@@ -231,7 +226,6 @@ class _LoginScreenState extends State<LoginScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                // Email Field
                                 const Text(
                                   'Email address',
                                   style: TextStyle(
@@ -276,7 +270,6 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                                 const SizedBox(height: 18),
 
-                                // Password Field
                                 const Text(
                                   'Password',
                                   style: TextStyle(
@@ -347,7 +340,6 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                 ),
 
-                                // Sign In Button
                                 ElevatedButton(
                                   onPressed: authProvider.isLoading
                                       ? null
@@ -385,7 +377,6 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                           const SizedBox(height: 20),
 
-                          // Or divider
                           Row(
                             children: [
                               Expanded(
@@ -419,7 +410,6 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                           const SizedBox(height: 18),
 
-                          // Google Sign In Button
                           ElevatedButton(
                             onPressed: authProvider.isLoading
                                 ? null
@@ -467,7 +457,6 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                           const SizedBox(height: 12),
 
-                          // Guest Login Button (Perfect for Lecturer Demo)
                           OutlinedButton.icon(
                             onPressed: authProvider.isLoading
                                 ? null
@@ -499,7 +488,6 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                           const SizedBox(height: 20),
 
-                          // Link to Register
                           Wrap(
                             alignment: WrapAlignment.center,
                             crossAxisAlignment: WrapCrossAlignment.center,

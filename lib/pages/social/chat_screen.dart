@@ -303,7 +303,6 @@ class _ChatScreenState extends State<ChatScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // 1. Message Stream List
             Expanded(
               child: StreamBuilder<List<ChatMessageModel>>(
                 stream: _chatService.getMessagesStream(chatId),
@@ -399,7 +398,6 @@ class _ChatScreenState extends State<ChatScreen> {
               ),
             ),
 
-            // 2. Quick Reaction Chips
             Container(
               height: 40,
               margin: const EdgeInsets.symmetric(vertical: 4),
@@ -431,7 +429,6 @@ class _ChatScreenState extends State<ChatScreen> {
               ),
             ),
 
-            // 3. Bottom Text Input Bar
             Container(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
               decoration: BoxDecoration(
@@ -520,9 +517,6 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Standard Text Chat Bubble
-// ---------------------------------------------------------------------------
 class _ChatBubble extends StatelessWidget {
   const _ChatBubble({
     required this.message,
@@ -622,9 +616,6 @@ class _ChatBubble extends StatelessWidget {
   }
 }
 
-// ---------------------------------------------------------------------------
-// 1v1 Duel Invite Message Card
-// ---------------------------------------------------------------------------
 class _DuelInviteCard extends StatelessWidget {
   const _DuelInviteCard({
     required this.message,

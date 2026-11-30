@@ -51,7 +51,6 @@ class _PodcastsScreenState extends State<PodcastsScreen> {
           ),
           const SizedBox(height: 16),
 
-          // Location filter chips
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(

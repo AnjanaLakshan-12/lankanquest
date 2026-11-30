@@ -3,9 +3,7 @@ import '../services/discovery_content_service.dart';
 
 /// Curated heritage podcast episodes backed by bundled MP3 recordings in assets/audio/
 const List<PodcastEpisodeModel> defaultStarterPodcasts = [
-  // ---------------------------------------------------------------------------
   // SIGIRIYA (5 Episodes)
-  // ---------------------------------------------------------------------------
   PodcastEpisodeModel(
     id: 'sigiriya_ep1',
     locationId: 'sigiriya',
@@ -78,9 +76,7 @@ const List<PodcastEpisodeModel> defaultStarterPodcasts = [
     ],
   ),
 
-  // ---------------------------------------------------------------------------
   // JETAVANARAMAYA (5 Episodes)
-  // ---------------------------------------------------------------------------
   PodcastEpisodeModel(
     id: 'jetavana_ep1',
     locationId: 'jetavanaramaya',
@@ -152,9 +148,7 @@ const List<PodcastEpisodeModel> defaultStarterPodcasts = [
     ],
   ),
 
-  // ---------------------------------------------------------------------------
   // PARAKRAMA SAMUDRA (4 Episodes)
-  // ---------------------------------------------------------------------------
   PodcastEpisodeModel(
     id: 'parakrama_ep1',
     locationId: 'parakrama_samudra',
@@ -212,9 +206,7 @@ const List<PodcastEpisodeModel> defaultStarterPodcasts = [
     ],
   ),
 
-  // ---------------------------------------------------------------------------
   // SRI PADA / ADAM'S PEAK (4 Episodes)
-  // ---------------------------------------------------------------------------
   PodcastEpisodeModel(
     id: 'sripada_ep1',
     locationId: 'sri_pada',

@@ -1,14 +1,9 @@
 import '../models/difficulty_model.dart';
 import '../models/grade11_history_question_model.dart';
 
-/// Standalone Grade 11 Sri Lankan & World History syllabus MCQ dataset (60 questions).
-///
-/// Split into 3 difficulty levels (20 Beginner, 20 Intermediate, 20 Advanced).
-/// Completely isolated from interactive map data, coordinates, and 3D scenes.
+/// Grade 11 history question bank with 20 questions per difficulty.
 const List<Map<String, dynamic>> grade11HistoryQuestionsJson = [
-  // ═══════════════════════════════════════════════════════════════════════════
   // BEGINNER (20 Questions) — Core facts, key figures, dates & direct reforms
-  // ═══════════════════════════════════════════════════════════════════════════
   {
     'id': 'g11_01',
     'level': 'beginner',
@@ -276,9 +271,7 @@ const List<Map<String, dynamic>> grade11HistoryQuestionsJson = [
         'Great Britain\'s abundant coal and iron reserves, colonial trade wealth, naval power, and stable banking system enabled it to pioneer mechanized textile manufacturing and steam power in the 1760s.',
   },
 
-  // ═══════════════════════════════════════════════════════════════════════════
   // INTERMEDIATE (20 Questions) — Cause-and-effect, reforms & socio-economic impact
-  // ═══════════════════════════════════════════════════════════════════════════
   {
     'id': 'g11_03',
     'level': 'intermediate',
@@ -576,9 +569,7 @@ const List<Map<String, dynamic>> grade11HistoryQuestionsJson = [
         'New farming methods like crop rotation increased food supplies for a growing population, while the Enclosure Acts consolidated small farms, pushing displaced rural workers into industrial cities.',
   },
 
-  // ═══════════════════════════════════════════════════════════════════════════
   // ADVANCED (20 Questions) — Constitutional clauses, historiography & global links
-  // ═══════════════════════════════════════════════════════════════════════════
   {
     'id': 'g11_06',
     'level': 'advanced',

@@ -13,10 +13,7 @@ import '../../services/game_session_store.dart';
 import '../../state/auth_provider.dart';
 import 'grade11_history_results_screen.dart';
 
-/// Standalone Quizzes screen for Beginner, Intermediate, and Advanced levels.
-///
-/// Persists mid-quiz progress per user and level via [GameSessionStore].
-/// Completely isolated from map data, coordinates, and 3D scenes.
+/// Saves quiz progress per player and difficulty through [GameSessionStore].
 class Grade11HistoryQuizScreen extends StatefulWidget {
   const Grade11HistoryQuizScreen({super.key, this.difficulty, this.random});
 

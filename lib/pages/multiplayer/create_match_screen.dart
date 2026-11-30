@@ -81,7 +81,6 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
             ),
             const SizedBox(height: 20),
 
-            // Game Mode Selector
             const Text(
               'Battle Game Mode',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
@@ -110,7 +109,6 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
             ),
             const SizedBox(height: 20),
 
-            // Number of Rounds Selector
             const Text(
               'Number of Rounds',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
@@ -151,7 +149,6 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
             ),
             const SizedBox(height: 24),
 
-            // Category Selector
             const Text(
               'Challenge Category',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
@@ -211,7 +208,6 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
               ),
             ),
             const SizedBox(height: 20),
-            // Create Room Button
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(

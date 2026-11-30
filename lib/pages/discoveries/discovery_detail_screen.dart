@@ -80,9 +80,6 @@ class DiscoveryDetailScreen extends StatelessWidget {
           ),
           const SizedBox(height: 24),
 
-          // -----------------------------------------------------------------
-          // Heritage Audio Chronicles & Podcast Section
-          // -----------------------------------------------------------------
           if (episodes.isNotEmpty) ...[
             SectionTitle(
               'Audio Chronicles & Podcasts (${episodes.length} Episodes)',
@@ -176,9 +173,6 @@ class DiscoveryDetailScreen extends StatelessWidget {
             const SizedBox(height: 18),
           ],
 
-          // -----------------------------------------------------------------
-          // Heritage Conservation Adoption Card
-          // -----------------------------------------------------------------
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(

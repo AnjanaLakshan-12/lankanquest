@@ -100,7 +100,6 @@ class _BadgesScreenState extends State<BadgesScreen> {
           final progressFraction =
               totalCount > 0 ? (unlockedCount / totalCount).clamp(0.0, 1.0) : 0.0;
 
-          // Filter by category and status
           final filteredBadges = lankaQuestBadgeCatalog.where((badge) {
             final matchesCat =
                 _selectedCategory == 'All' || badge.category == _selectedCategory;
@@ -114,7 +113,6 @@ class _BadgesScreenState extends State<BadgesScreen> {
 
           return CustomScrollView(
             slivers: [
-              // 1. Hero Trophy Vault Showcase Banner
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
@@ -128,14 +126,12 @@ class _BadgesScreenState extends State<BadgesScreen> {
                 ),
               ),
 
-              // 2. Category & Status Filter Bar
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Category Chips
                       SizedBox(
                         height: 38,
                         child: ListView.separated(
@@ -174,7 +170,6 @@ class _BadgesScreenState extends State<BadgesScreen> {
                       ),
                       const SizedBox(height: 10),
 
-                      // Status Quick Tabs (All, Unlocked, Locked)
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
@@ -189,7 +184,6 @@ class _BadgesScreenState extends State<BadgesScreen> {
                 ),
               ),
 
-              // 3. Responsive 2-Column Achievement Grid
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
                 sliver: filteredBadges.isEmpty
@@ -325,9 +319,6 @@ class _BadgesScreenState extends State<BadgesScreen> {
   }
 }
 
-// ---------------------------------------------------------------------------
-// 1. Hero Trophy Vault Showcase Banner
-// ---------------------------------------------------------------------------
 class _HeroVaultBanner extends StatelessWidget {
   const _HeroVaultBanner({
     required this.unlockedCount,
@@ -368,7 +359,6 @@ class _HeroVaultBanner extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Top Row: Rank Tag & XP Badge
           SizedBox(
             width: double.infinity,
             child: Wrap(
@@ -432,7 +422,6 @@ class _HeroVaultBanner extends StatelessWidget {
           ),
           const SizedBox(height: 18),
 
-          // Main Header Title with Medallion Icon
           Row(
             children: [
               Container(
@@ -479,7 +468,6 @@ class _HeroVaultBanner extends StatelessWidget {
           ),
           const SizedBox(height: 16),
 
-          // Progress Bar
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
             child: LinearProgressIndicator(
@@ -507,9 +495,6 @@ class _HeroVaultBanner extends StatelessWidget {
   }
 }
 
-// ---------------------------------------------------------------------------
-// 2. Achievement Card Widget (for 2-Column Grid)
-// ---------------------------------------------------------------------------
 class _BadgeCard extends StatelessWidget {
   const _BadgeCard({
     required this.badge,
@@ -553,7 +538,6 @@ class _BadgeCard extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Medallion with Tier Rim
             Stack(
               alignment: Alignment.center,
               children: [
@@ -613,7 +597,6 @@ class _BadgeCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
 
-            // Tier & XP Tag
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
@@ -634,7 +617,6 @@ class _BadgeCard extends StatelessWidget {
             ),
             const SizedBox(height: 6),
 
-            // Badge Title
             Text(
               badge.title,
               textAlign: TextAlign.center,
@@ -648,7 +630,6 @@ class _BadgeCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
 
-            // Short Description
             Expanded(
               child: Text(
                 badge.description,
@@ -669,9 +650,6 @@ class _BadgeCard extends StatelessWidget {
   }
 }
 
-// ---------------------------------------------------------------------------
-// 3. Interactive Modal Inspection Sheet (Full Lore & Details)
-// ---------------------------------------------------------------------------
 class _BadgeDetailSheet extends StatelessWidget {
   const _BadgeDetailSheet({
     required this.badge,
@@ -701,7 +679,6 @@ class _BadgeDetailSheet extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Drag Handle
           Container(
             width: 44,
             height: 4,
@@ -712,7 +689,6 @@ class _BadgeDetailSheet extends StatelessWidget {
           ),
           const SizedBox(height: 24),
 
-          // Large Glowing Medallion Emblem
           Stack(
             alignment: Alignment.center,
             children: [
@@ -773,7 +749,6 @@ class _BadgeDetailSheet extends StatelessWidget {
           ),
           const SizedBox(height: 18),
 
-          // Tier Pill
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
             decoration: BoxDecoration(
@@ -799,7 +774,6 @@ class _BadgeDetailSheet extends StatelessWidget {
           ),
           const SizedBox(height: 12),
 
-          // Title
           Text(
             badge.title,
             textAlign: TextAlign.center,
@@ -811,7 +785,6 @@ class _BadgeDetailSheet extends StatelessWidget {
           ),
           const SizedBox(height: 8),
 
-          // Description
           Text(
             badge.description,
             textAlign: TextAlign.center,
@@ -823,7 +796,6 @@ class _BadgeDetailSheet extends StatelessWidget {
           ),
           const SizedBox(height: 16),
 
-          // Historical Lore Box
           if (badge.lore.isNotEmpty) ...[
             Container(
               padding: const EdgeInsets.all(14),
@@ -853,7 +825,6 @@ class _BadgeDetailSheet extends StatelessWidget {
             const SizedBox(height: 20),
           ],
 
-          // Status & Action
           SizedBox(
             width: double.infinity,
             child: isUnlocked

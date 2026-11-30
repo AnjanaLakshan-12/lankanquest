@@ -9,13 +9,7 @@ import '../data/sri_lanka_locations.dart';
 import '../models/location_model.dart';
 import '../models/podcast_model.dart';
 
-/// Service responsible for real-time dynamic cloud syncing of historical sites,
-/// podcasts, audio chronicles, and quiz datasets from Cloud Firestore.
-///
-/// Implements an Offline-First cache architecture:
-/// 1. Immediately returns bundled starter data with zero loading time.
-/// 2. Subscribes to Firestore collections in the background.
-/// 3. Dynamically updates in-memory content when changes occur in Firebase Console.
+/// Loads bundled locations and podcasts, then syncs them for signed-in players.
 class DiscoveryContentService extends ChangeNotifier {
   DiscoveryContentService._internal() {
     _initData();
@@ -58,11 +52,9 @@ class DiscoveryContentService extends ChangeNotifier {
     if (_isInitialized) return;
     _isInitialized = true;
 
-    // 1. Immediately seed in-memory cache with offline starter content
     _locations = List.of(defaultStarterLocations);
     _podcasts = List.of(defaultStarterPodcasts);
 
-    // 2. Start background Cloud Firestore real-time listeners
     _authSub = FirebaseAuth.instance.authStateChanges().listen((user) {
       if (user != null) {
         startSync();
@@ -84,7 +76,6 @@ class DiscoveryContentService extends ChangeNotifier {
       _isSyncing = true;
       notifyListeners();
 
-      // Listen for dynamic location updates
       _locationsSub?.cancel();
       _locationsSub = _firestore
           .collection('locations')
@@ -105,7 +96,6 @@ class DiscoveryContentService extends ChangeNotifier {
                   '🌿 [DiscoveryContentService] Synced ${_locations.length} locations from Cloud Firestore',
                 );
               } else {
-                // Keep starter dataset if collection is empty in Firestore
                 _locations = List.of(defaultStarterLocations);
               }
               _isSyncing = false;
@@ -123,7 +113,6 @@ class DiscoveryContentService extends ChangeNotifier {
             },
           );
 
-      // Listen for dynamic podcast updates
       _podcastsSub?.cancel();
       _podcastsSub = _firestore
           .collection('podcasts')
@@ -142,7 +131,6 @@ class DiscoveryContentService extends ChangeNotifier {
                   '🎧 [DiscoveryContentService] Synced ${_podcasts.length} podcasts from Cloud Firestore',
                 );
               } else {
-                // Keep starter dataset if collection is empty in Firestore
                 _podcasts = List.of(defaultStarterPodcasts);
               }
               _isSyncing = false;
@@ -166,8 +154,7 @@ class DiscoveryContentService extends ChangeNotifier {
     }
   }
 
-  /// One-tap Cloud Seeder: Pushes default starter locations & podcasts to Firebase Firestore
-  /// Useful for populating the database so you can manage them directly from Firebase Console
+  /// Merges the bundled locations and podcasts into Firestore.
   Future<int> seedInitialContentToFirestore() async {
     _isSyncing = true;
     _syncStatusMessage = 'Seeding starter dataset to Cloud Firestore...';
@@ -177,14 +164,12 @@ class DiscoveryContentService extends ChangeNotifier {
     try {
       final batch = _firestore.batch();
 
-      // Seed starter locations
       for (final loc in defaultStarterLocations) {
         final docRef = _firestore.collection('locations').doc(loc.id);
         batch.set(docRef, loc.toMap(), SetOptions(merge: true));
         totalUploaded++;
       }
 
-      // Seed starter podcasts
       for (final pod in defaultStarterPodcasts) {
         final docRef = _firestore.collection('podcasts').doc(pod.id);
         batch.set(docRef, pod.toMap(), SetOptions(merge: true));

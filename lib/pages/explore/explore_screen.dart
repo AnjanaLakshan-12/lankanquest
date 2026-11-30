@@ -36,10 +36,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
   }
 
   void _onLocationTapped(LocationModel location) {
-    // Smoothly pan map to selected location
     _mapController.move(LatLng(location.latitude, location.longitude), 9.5);
 
-    // Show location details bottom sheet
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -89,18 +87,15 @@ class _ExploreScreenState extends State<ExploreScreen> {
       ),
       body: Stack(
         children: [
-          // 1. Interactive Sri Lanka Map
           SriLankaMap(
             mapController: _mapController,
             maxZoom: 15,
             children: [
-              // OpenStreetMap Tile Layer
               TileLayer(
                 urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                 userAgentPackageName: 'com.lankaquest.lankanquest',
               ),
 
-              // Markers Layer
               MarkerLayer(
                 markers: locations.map((loc) {
                   return Marker(
@@ -117,7 +112,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
             ],
           ),
 
-          // 2. Category Filter Chips (Top Bar)
           SafeArea(
             child: Container(
               margin: const EdgeInsets.all(12),
@@ -192,7 +186,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
             ),
           ),
 
-          // 3. Floating Location Counter Badge
           Positioned(
             bottom: 16,
             left: 16,
@@ -273,7 +266,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
               ),
           ],
         ),
-        // Arrow indicator
         CustomPaint(
           size: const Size(10, 6),
           painter: _TrianglePainter(color: AppColors.primary),

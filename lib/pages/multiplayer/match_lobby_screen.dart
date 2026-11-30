@@ -143,7 +143,6 @@ class _MatchLobbyScreenState extends State<MatchLobbyScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Room Code Card
                 Container(
                   padding: const EdgeInsets.symmetric(
                     vertical: 24,
@@ -198,7 +197,6 @@ class _MatchLobbyScreenState extends State<MatchLobbyScreen> {
                 ),
                 const SizedBox(height: 24),
 
-                // Match Settings summary
                 Wrap(
                   alignment: WrapAlignment.spaceAround,
                   spacing: 8,
@@ -221,14 +219,12 @@ class _MatchLobbyScreenState extends State<MatchLobbyScreen> {
                 ),
                 const SizedBox(height: 24),
 
-                // Players List Header
                 const Text(
                   'Players in Lobby',
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 12),
 
-                // Real-time Players List
                 Expanded(
                   child: StreamBuilder<List<MatchPlayerModel>>(
                     stream: _playersStream,
@@ -357,7 +353,6 @@ class _MatchLobbyScreenState extends State<MatchLobbyScreen> {
                   ),
                 ),
 
-                // Host Start Button / Guest Waiting Indicator
                 if (isHost) ...[
                   ElevatedButton(
                     onPressed: _isStarting || _isLeaving ? null : _startMatch,

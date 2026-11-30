@@ -225,7 +225,6 @@ class _PodcastPlayerSheetState extends State<PodcastPlayerSheet> {
                   ),
                 ),
 
-              // Scrubber & Timestamps
               SliderTheme(
                 data: SliderTheme.of(context).copyWith(
                   activeTrackColor: AppColors.primary,
@@ -268,7 +267,6 @@ class _PodcastPlayerSheetState extends State<PodcastPlayerSheet> {
               ),
               const SizedBox(height: 12),
 
-              // Playback Controls
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [

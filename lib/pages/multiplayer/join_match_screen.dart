@@ -95,7 +95,6 @@ class _JoinMatchScreenState extends State<JoinMatchScreen> {
             ),
             const SizedBox(height: 24),
 
-            // Code Input Field
             const Text(
               'Enter Room Code',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
@@ -142,7 +141,6 @@ class _JoinMatchScreenState extends State<JoinMatchScreen> {
             ),
             const SizedBox(height: 24),
 
-            // Join Button
             ElevatedButton(
               onPressed: _isJoining ? null : _joinRoom,
               style: ElevatedButton.styleFrom(

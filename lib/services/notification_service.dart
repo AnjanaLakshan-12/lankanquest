@@ -61,7 +61,6 @@ class NotificationService {
 
       await docRef.set(notification.toMap());
     } catch (_) {
-      // Graceful error handling for offline or permission hiccups
     }
   }
 
@@ -124,12 +123,10 @@ class NotificationService {
           recent.docs.first.data()['timestamp']?.toString() ?? '',
         );
         if (lastSent != null && now.difference(lastSent).inHours < 12) {
-          // Alert was sent less than 12 hours ago, skip
           return;
         }
       }
 
-      // If user has a streak active, encourage them to maintain it
       if (user.streak > 0) {
         await sendNotification(
           userId: user.id,
@@ -139,7 +136,6 @@ class NotificationService {
           data: {'route': 'home_quests'},
         );
       } else {
-        // Welcome reminder to start a streak
         await sendNotification(
           userId: user.id,
           title: '📜 Today\'s Expedition Quests Are Live!',

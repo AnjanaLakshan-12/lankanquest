@@ -58,7 +58,6 @@ class FriendService {
     final upper = cleanQuery.toUpperCase();
     final lower = cleanQuery.toLowerCase();
 
-    // 1. Search by Explorer Code (exact uppercase)
     final codeSnapshot = await _firestore
         .collection('users')
         .where('explorerCode', isEqualTo: upper)
@@ -70,7 +69,6 @@ class FriendService {
       return UserModel.fromMap(doc.data(), doc.id);
     }
 
-    // 1b. If user omitted "LQ-" prefix, try adding it
     if (!upper.startsWith('LQ-') && !cleanQuery.contains('@')) {
       final prefixedSnapshot = await _firestore
           .collection('users')
@@ -84,7 +82,6 @@ class FriendService {
       }
     }
 
-    // 2. Search by Email (lowercase)
     final emailSnapshot = await _firestore
         .collection('users')
         .where('email', isEqualTo: lower)
@@ -153,7 +150,6 @@ class FriendService {
         return 'You already sent a request to ${targetUser.name}. Awaiting their reply!';
       }
 
-      // Check if the target already sent us a request!
       final incoming = await _firestore
           .collection('friend_requests')
           .where('toUserId', isEqualTo: fromUser.id)
@@ -166,7 +162,6 @@ class FriendService {
       }).toList();
 
       if (reverseDocs.isNotEmpty) {
-        // Automatically accept since both want to be friends!
         final reverseRequest = FriendRequestModel.fromMap(
           reverseDocs.first.data(),
           reverseDocs.first.id,
@@ -175,7 +170,6 @@ class FriendService {
         return null;
       }
 
-      // Create new friend request
       await _firestore.collection('friend_requests').add({
         'fromUserId': fromUser.id,
         'fromUserName': fromUser.name,
@@ -187,7 +181,6 @@ class FriendService {
         'createdAt': DateTime.now().toIso8601String(),
       });
 
-      // Send in-app notification to the target user
       await NotificationService().sendNotification(
         userId: targetUser.id,
         title: '👥 Adventure Friend Request',
@@ -215,17 +208,14 @@ class FriendService {
     try {
       final batch = _firestore.batch();
 
-      // 1. Mark request accepted
       final reqDoc = _firestore.collection('friend_requests').doc(request.id);
       batch.update(reqDoc, {'status': 'accepted'});
 
-      // 2. Add sender to receiver's friendIds
       final receiverDoc = _firestore.collection('users').doc(request.toUserId);
       batch.update(receiverDoc, {
         'friendIds': FieldValue.arrayUnion([request.fromUserId]),
       });
 
-      // 3. Add receiver to sender's friendIds
       final senderDoc = _firestore.collection('users').doc(request.fromUserId);
       batch.update(senderDoc, {
         'friendIds': FieldValue.arrayUnion([request.toUserId]),
@@ -233,7 +223,6 @@ class FriendService {
 
       await batch.commit();
 
-      // Notify the requester that their friend request was accepted
       await NotificationService().sendNotification(
         userId: request.fromUserId,
         title: '🎉 Friend Request Accepted!',

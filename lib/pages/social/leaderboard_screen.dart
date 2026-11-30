@@ -105,13 +105,11 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
           return TabBarView(
             controller: _tabController,
             children: [
-              // 1. All-Time Tab
               _LeaderboardTabView(
                 players: allPlayers,
                 currentUser: currentUser,
               ),
 
-              // 3. Friends Tab
               _FriendsLeaderboardTabView(
                 allPlayers: allPlayers,
                 currentUser: currentUser,
@@ -124,9 +122,6 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
   }
 }
 
-// ---------------------------------------------------------------------------
-// Standard Leaderboard Tab View (Podium + Rank List + Sticky Footer)
-// ---------------------------------------------------------------------------
 class _LeaderboardTabView extends StatelessWidget {
   const _LeaderboardTabView({required this.players, required this.currentUser});
 
@@ -146,7 +141,6 @@ class _LeaderboardTabView extends StatelessWidget {
         ? players.sublist(3)
         : <Map<String, dynamic>>[];
 
-    // Calculate current user's standing
     final myIndex = players.indexWhere((p) => p['id'] == currentUser?.id);
     final myRank = myIndex != -1 ? myIndex + 1 : null;
     final myXp = myIndex != -1
@@ -164,7 +158,6 @@ class _LeaderboardTabView extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 100),
               children: [
-                // Grand Royal Podium (Top 3)
                 _GrandRoyalPodium(top1: top1, top2: top2, top3: top3),
                 const SizedBox(height: 24),
 
@@ -178,7 +171,6 @@ class _LeaderboardTabView extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
 
-                // Player List (#4 and below)
                 ...restPlayers.asMap().entries.map((entry) {
                   final rank = entry.key + 4;
                   final player = entry.value;
@@ -195,7 +187,6 @@ class _LeaderboardTabView extends StatelessWidget {
           ),
         ),
 
-        // Sticky "Your Standing" Floating Bar at the bottom
         if (myRank != null && currentUser != null)
           Positioned(
             left: 20,
@@ -218,9 +209,6 @@ class _LeaderboardTabView extends StatelessWidget {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Friends Leaderboard Tab View
-// ---------------------------------------------------------------------------
 class _FriendsLeaderboardTabView extends StatelessWidget {
   const _FriendsLeaderboardTabView({
     required this.allPlayers,
@@ -307,9 +295,6 @@ class _FriendsLeaderboardTabView extends StatelessWidget {
   }
 }
 
-// ---------------------------------------------------------------------------
-// 🏆 The Grand Royal Podium (Top 3)
-// ---------------------------------------------------------------------------
 class _GrandRoyalPodium extends StatelessWidget {
   const _GrandRoyalPodium({
     required this.top1,
@@ -343,41 +328,38 @@ class _GrandRoyalPodium extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          // #2 Silver Runner-Up (Left)
           if (top2 != null)
             Expanded(
               child: _PodiumPillar(
                 rank: 2,
                 player: top2!,
                 pillarHeight: 110,
-                podiumColor: const Color(0xFF94A3B8), // Silver
+                podiumColor: const Color(0xFF94A3B8),
                 badgeColor: const Color(0xFFCBD5E1),
               ),
             ),
           const SizedBox(width: 8),
 
-          // #1 Champion (Center - Tallest)
           if (top1 != null)
             Expanded(
               child: _PodiumPillar(
                 rank: 1,
                 player: top1!,
                 pillarHeight: 148,
-                podiumColor: AppColors.onMint, // Royal Gold
+                podiumColor: AppColors.onMint,
                 badgeColor: const Color(0xFFFDE68A),
                 isChampion: true,
               ),
             ),
           const SizedBox(width: 8),
 
-          // #3 Bronze Challenger (Right)
           if (top3 != null)
             Expanded(
               child: _PodiumPillar(
                 rank: 3,
                 player: top3!,
                 pillarHeight: 88,
-                podiumColor: const Color(0xFFD97706), // Terracotta Bronze
+                podiumColor: const Color(0xFFD97706),
                 badgeColor: const Color(0xFFFCD34D),
               ),
             ),
@@ -417,7 +399,6 @@ class _PodiumPillar extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Crown for #1 Champion
         if (isChampion) ...[
           const Text('👑', style: TextStyle(fontSize: 24)),
           const SizedBox(height: 2),
@@ -425,7 +406,6 @@ class _PodiumPillar extends StatelessWidget {
           const SizedBox(height: 28),
         ],
 
-        // Avatar Circle with Ring
         Container(
           width: isChampion ? 56 : 48,
           height: isChampion ? 56 : 48,
@@ -448,7 +428,6 @@ class _PodiumPillar extends StatelessWidget {
         ),
         const SizedBox(height: 6),
 
-        // Name
         Text(
           name,
           maxLines: 1,
@@ -462,7 +441,6 @@ class _PodiumPillar extends StatelessWidget {
         ),
         const SizedBox(height: 2),
 
-        // XP
         Text(
           '$xp XP',
           style: TextStyle(
@@ -473,7 +451,6 @@ class _PodiumPillar extends StatelessWidget {
         ),
         const SizedBox(height: 8),
 
-        // 3D-Style Podium Pillar
         Container(
           height: pillarHeight,
           decoration: BoxDecoration(
@@ -517,9 +494,6 @@ class _PodiumPillar extends StatelessWidget {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Player Rank Card (#4 and below)
-// ---------------------------------------------------------------------------
 class _PlayerRankCard extends StatelessWidget {
   const _PlayerRankCard({
     required this.rank,
@@ -561,7 +535,6 @@ class _PlayerRankCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            // Rank Number
             SizedBox(
               width: 32,
               child: Text(
@@ -577,7 +550,6 @@ class _PlayerRankCard extends StatelessWidget {
             ),
             const SizedBox(width: 8),
 
-            // Avatar Emoji Circle
             Container(
               width: 40,
               height: 40,
@@ -594,7 +566,6 @@ class _PlayerRankCard extends StatelessWidget {
             ),
             const SizedBox(width: 12),
 
-            // Name & Title
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -650,7 +621,6 @@ class _PlayerRankCard extends StatelessWidget {
               ),
             ),
 
-            // XP Badge
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(
@@ -673,9 +643,6 @@ class _PlayerRankCard extends StatelessWidget {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Sticky "Your Standing" Floating Bar
-// ---------------------------------------------------------------------------
 class _MyStandingStickyBar extends StatelessWidget {
   const _MyStandingStickyBar({
     required this.rank,
@@ -712,7 +679,6 @@ class _MyStandingStickyBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          // Rank Badge
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
@@ -730,11 +696,9 @@ class _MyStandingStickyBar extends StatelessWidget {
           ),
           const SizedBox(width: 12),
 
-          // Avatar
           Text(avatar.emoji, style: const TextStyle(fontSize: 22)),
           const SizedBox(width: 10),
 
-          // Name & Next Rank Tip
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -762,7 +726,6 @@ class _MyStandingStickyBar extends StatelessWidget {
             ),
           ),
 
-          // Total XP
           Text(
             '$xp XP',
             style: const TextStyle(

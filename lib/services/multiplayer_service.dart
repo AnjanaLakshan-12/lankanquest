@@ -15,7 +15,7 @@ class MultiplayerService {
 
   final FirebaseFirestore _firestore;
 
-  /// Generates a unique 6-character room code (e.g. "LQ4821")
+  /// Generates a six-character room code with the LQ prefix.
   String generateRoomCode() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     final random = Random();

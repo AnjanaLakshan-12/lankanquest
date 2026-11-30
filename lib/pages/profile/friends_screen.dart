@@ -136,14 +136,12 @@ class _FriendsScreenState extends State<FriendsScreen>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        // 1. My Explorer Code Share Card
                         _ExplorerCodeCard(
                           code: user.explorerCode,
                           onCopy: () => _copyExplorerCode(user.explorerCode),
                         ),
                         const SizedBox(height: 18),
 
-                        // 2. Add Friend Input Box
                         Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
@@ -258,7 +256,6 @@ class _FriendsScreenState extends State<FriendsScreen>
                         ),
                         const SizedBox(height: 18),
 
-                        // 3. Tab Bar (My Friends vs Requests)
                         StreamBuilder<List<FriendRequestModel>>(
                           stream: _friendService.getIncomingRequestsStream(
                             user.id,
@@ -325,7 +322,6 @@ class _FriendsScreenState extends State<FriendsScreen>
               body: TabBarView(
                 controller: _tabController,
                 children: [
-                  // Tab 1: Friends List
                   _FriendsListView(
                     friendIds: user.friendIds,
                     onChat: _openChat,
@@ -340,7 +336,6 @@ class _FriendsScreenState extends State<FriendsScreen>
                     },
                   ),
 
-                  // Tab 2: Incoming Requests
                   _IncomingRequestsView(
                     userId: user.id,
                     onAccepted: (request) {
@@ -362,9 +357,6 @@ class _FriendsScreenState extends State<FriendsScreen>
   }
 }
 
-// ---------------------------------------------------------------------------
-// Sub-Widgets: Explorer Code Share Card
-// ---------------------------------------------------------------------------
 class _ExplorerCodeCard extends StatelessWidget {
   const _ExplorerCodeCard({required this.code, required this.onCopy});
 
@@ -447,9 +439,6 @@ class _ExplorerCodeCard extends StatelessWidget {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Sub-Widgets: Friends List View
-// ---------------------------------------------------------------------------
 class _FriendsListView extends StatelessWidget {
   const _FriendsListView({
     required this.friendIds,
@@ -644,9 +633,6 @@ class _FriendsListView extends StatelessWidget {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Sub-Widgets: Incoming Requests View
-// ---------------------------------------------------------------------------
 class _IncomingRequestsView extends StatelessWidget {
   const _IncomingRequestsView({required this.userId, required this.onAccepted});
 

@@ -98,7 +98,6 @@ class _MultiplayerResultsScreenState extends State<MultiplayerResultsScreen> {
                   ),
                   const SizedBox(height: 24),
 
-                  // Rankings Leaderboard Header
                   const Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
@@ -111,7 +110,6 @@ class _MultiplayerResultsScreenState extends State<MultiplayerResultsScreen> {
                   ),
                   const SizedBox(height: 12),
 
-                  // Players Standing List
                   Expanded(
                     child: ListView.builder(
                       itemCount: players.length,
@@ -126,9 +124,9 @@ class _MultiplayerResultsScreenState extends State<MultiplayerResultsScreen> {
                         if (rank == 1) {
                           rankColor = AppColors.onMint;
                         } else if (rank == 2) {
-                          rankColor = AppColors.textSecondary; // Silver
+                          rankColor = AppColors.textSecondary;
                         } else if (rank == 3) {
-                          rankColor = const Color(0xFF88501F); // Bronze
+                          rankColor = const Color(0xFF88501F);
                         } else {
                           rankColor = AppColors.textMuted;
                         }
@@ -202,7 +200,6 @@ class _MultiplayerResultsScreenState extends State<MultiplayerResultsScreen> {
                     ),
                   ),
 
-                  // Return Home Button
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(

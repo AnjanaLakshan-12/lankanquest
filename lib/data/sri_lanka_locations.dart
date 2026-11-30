@@ -1,10 +1,8 @@
 import '../models/location_model.dart';
 import '../services/discovery_content_service.dart';
 
-/// Flagship curated Sri Lankan locations dataset
-/// Bundled starter dataset (10 verified sites) for 100% offline-first gameplay
+/// Locations bundled for offline play and first launch.
 final List<LocationModel> defaultStarterLocations = [
-  // 1. History / Ancient Kingdoms
   const LocationModel(
     id: 'sigiriya',
     name: 'Sigiriya',
@@ -22,7 +20,6 @@ final List<LocationModel> defaultStarterLocations = [
     arModel: 'sigiriya.glb',
   ),
 
-  // 2. Archaeology
   const LocationModel(
     id: 'jetavanaramaya',
     name: 'Jetavanaramaya',
@@ -40,7 +37,6 @@ final List<LocationModel> defaultStarterLocations = [
     arModel: 'jetavanaramaya.glb',
   ),
 
-  // 3. Rivers & Lakes
   const LocationModel(
     id: 'parakrama_samudra',
     name: 'Parakrama Samudra',
@@ -57,7 +53,6 @@ final List<LocationModel> defaultStarterLocations = [
     imageUrl: 'assets/images/parakrama_samudraya.jpg',
   ),
 
-  // 4. Landmarks & Nature
   const LocationModel(
     id: 'sri_pada',
     name: "Adam's Peak (Sri Pada)",
@@ -74,7 +69,6 @@ final List<LocationModel> defaultStarterLocations = [
     imageUrl: 'assets/images/sripadaya.jpg',
   ),
 
-  // 5. History / Kandyan Kingdom
   const LocationModel(
     id: 'dalada_maligawa',
     name: 'Temple of the Sacred Tooth Relic',
@@ -92,7 +86,6 @@ final List<LocationModel> defaultStarterLocations = [
     arModel: LocationModel.daladaMaligawaArModel,
   ),
 
-  // 6. History / Colonial Heritage
   const LocationModel(
     id: 'galle_fort',
     name: 'Galle Dutch Fort',
@@ -110,7 +103,6 @@ final List<LocationModel> defaultStarterLocations = [
         'https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?auto=format&fit=crop&w=800&q=80',
   ),
 
-  // 7. Archaeology / Anuradhapura
   const LocationModel(
     id: 'ruwanwelisaya',
     name: 'Ruwanwelisaya',
@@ -127,7 +119,6 @@ final List<LocationModel> defaultStarterLocations = [
     imageUrl: 'assets/images/ruwanweli_saya.jpg',
   ),
 
-  // 8. Archaeology / Birthplace of Buddhism in Sri Lanka
   const LocationModel(
     id: 'mihintale',
     name: 'Mihintale',
@@ -144,7 +135,6 @@ final List<LocationModel> defaultStarterLocations = [
     imageUrl: 'assets/images/mihinthale.jpg',
   ),
 
-  // 9. Archaeology / Polonnaruwa Rock Temple
   const LocationModel(
     id: 'gal_vihara',
     name: 'Gal Vihara',
@@ -161,7 +151,6 @@ final List<LocationModel> defaultStarterLocations = [
     imageUrl: 'assets/images/galviharaya.jpg',
   ),
 
-  // 10. Rivers & Lakes / Longest River
   const LocationModel(
     id: 'mahaweli_river',
     name: 'Mahaweli River (Peradeniya)',
@@ -179,7 +168,6 @@ final List<LocationModel> defaultStarterLocations = [
   ),
 ];
 
-/// Dynamically synced locations list (connected to Cloud Firestore via DiscoveryContentService)
-/// Automatically falls back to [defaultStarterLocations] when offline or on first launch.
+/// Uses [defaultStarterLocations] until Firestore supplies a catalog.
 List<LocationModel> get sriLankaLocations =>
     DiscoveryContentService.instance.locations;

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Periwinkle & Mint expedition: airy blue-white, periwinkle and fresh mint.
 abstract final class AppColors {
   static const conservationNavy = Color(0xFF101828);
   static const conservationGreen = Color(0xFF008565);
@@ -26,7 +25,7 @@ abstract final class AppColors {
   static const warning = Color(0xFF4F46E5);
   static const xpPurple = Color(0xFF4F46E5);
   static const streakOrange = Color(0xFF669D94);
-  // Semantic roles for the approved light design. Mint is a surface, not text.
+  // Use onMint for text and icons on mint surfaces.
   static const onPrimary = Color(0xFFFFFFFF);
   static const mintSurface = Color(0xFFE2F6EC);
   static const onMint = Color(0xFF176044);

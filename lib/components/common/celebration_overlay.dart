@@ -96,7 +96,6 @@ class _CelebrationDialogState extends State<_CelebrationDialog>
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        // 1. Confetti Particle Canvas
         Positioned.fill(
           child: AnimatedBuilder(
             animation: _controller,
@@ -109,7 +108,6 @@ class _CelebrationDialogState extends State<_CelebrationDialog>
           ),
         ),
 
-        // 2. Centered Celebration Medal Box
         Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(vertical: 24),
@@ -136,7 +134,6 @@ class _CelebrationDialogState extends State<_CelebrationDialog>
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Glowing Trophy / Star Icon
                     Container(
                       width: 76,
                       height: 76,
@@ -157,7 +154,6 @@ class _CelebrationDialogState extends State<_CelebrationDialog>
                     ),
                     const SizedBox(height: 18),
 
-                    // Celebration Title
                     Text(
                       widget.title,
                       textAlign: TextAlign.center,
@@ -170,7 +166,6 @@ class _CelebrationDialogState extends State<_CelebrationDialog>
                     ),
                     const SizedBox(height: 8),
 
-                    // Subtitle
                     Text(
                       widget.subtitle,
                       textAlign: TextAlign.center,
@@ -181,7 +176,6 @@ class _CelebrationDialogState extends State<_CelebrationDialog>
                       ),
                     ),
 
-                    // XP Award Badge
                     if (widget.xpAwarded != null && widget.xpAwarded! > 0) ...[
                       const SizedBox(height: 16),
                       Container(
@@ -222,7 +216,6 @@ class _CelebrationDialogState extends State<_CelebrationDialog>
 
                     const SizedBox(height: 24),
 
-                    // Continue Button
                     ElevatedButton(
                       onPressed: () => Navigator.pop(context),
                       style: ElevatedButton.styleFrom(

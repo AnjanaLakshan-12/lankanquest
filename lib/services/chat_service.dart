@@ -53,14 +53,12 @@ class ChatService {
       'duelCode': duelCode,
     };
 
-    // 1. Add message doc
     await _firestore
         .collection('chats')
         .doc(chatId)
         .collection('messages')
         .add(messageData);
 
-    // 2. Update chat metadata
     await _firestore.collection('chats').doc(chatId).set({
       'participants': [sender.id, recipientId],
       'lastMessage': isDuelInvite ? '⚔️ 1v1 Duel Challenge!' : trimmed,
@@ -68,7 +66,6 @@ class ChatService {
       'lastMessageTime': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
 
-    // 3. Send notification to recipient for normal chat messages
     if (!isDuelInvite && trimmed.isNotEmpty) {
       await NotificationService().sendNotification(
         userId: recipientId,
@@ -100,7 +97,6 @@ class ChatService {
       duelCode: duelRoomCode,
     );
 
-    // Send high-priority duel challenge notification
     await NotificationService().sendNotification(
       userId: recipientId,
       title: '⚔️ 1v1 Duel Challenge!',

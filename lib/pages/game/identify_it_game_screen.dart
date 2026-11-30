@@ -133,7 +133,6 @@ class _IdentifyItGameScreenState extends State<IdentifyItGameScreen> {
     _remainingSeconds = _difficulty.photoSeconds;
 
     final target = _questions[_currentQuestionIndex];
-    // Create options list including correct target and other distractors
     final distractors =
         sriLankaLocations.where((l) => l.id != target.id).toList()..shuffle();
     _currentOptions = [target, ...distractors.take(3)]..shuffle();
@@ -149,7 +148,7 @@ class _IdentifyItGameScreenState extends State<IdentifyItGameScreen> {
       if (_remainingSeconds == 0) {
         _timer?.cancel();
         if (!_hasAnswered) {
-          _onOptionSelected(null); // Time expired
+          _onOptionSelected(null);
         }
       }
     });
@@ -269,7 +268,6 @@ class _IdentifyItGameScreenState extends State<IdentifyItGameScreen> {
               icon: const Icon(Icons.restart_alt_rounded),
               onPressed: _restartFromBeginning,
             ),
-          // Timer badge
           Container(
             margin: const EdgeInsets.only(right: 16),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -313,7 +311,6 @@ class _IdentifyItGameScreenState extends State<IdentifyItGameScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Question Heading
             const Text(
               'Which Sri Lankan site is shown below?',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
@@ -321,7 +318,6 @@ class _IdentifyItGameScreenState extends State<IdentifyItGameScreen> {
             ),
             const SizedBox(height: 16),
 
-            // Landmark Image Card
             Container(
               height: 220,
               decoration: BoxDecoration(
@@ -362,7 +358,6 @@ class _IdentifyItGameScreenState extends State<IdentifyItGameScreen> {
               Text('District clue: ${target.district}'),
             const SizedBox(height: 20),
 
-            // 4 Multiple Choice Options
             ..._currentOptions.map((option) {
               final isTarget = option.id == target.id;
               final isChosen = _selectedAnswer?.id == option.id;
@@ -452,7 +447,6 @@ class _IdentifyItGameScreenState extends State<IdentifyItGameScreen> {
             }),
             const SizedBox(height: 12),
 
-            // Feedback Banner & Next Button after answering
             if (_hasAnswered) ...[
               Container(
                 padding: const EdgeInsets.all(14),

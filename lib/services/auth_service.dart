@@ -29,7 +29,6 @@ class AuthService {
     required String password,
     Difficulty? startingDifficulty,
   }) async {
-    // 1. Create user in Firebase Auth
     final userCredential = await _auth.createUserWithEmailAndPassword(
       email: email.trim(),
       password: password,
@@ -37,7 +36,6 @@ class AuthService {
 
     final firebaseUser = userCredential.user!;
 
-    // 2. Build initial player profile
     final newUser = UserModel(
       learning: LearningProfile.newPlayer(
         startingLevel: startingDifficulty ?? Difficulty.beginner,
@@ -54,7 +52,6 @@ class AuthService {
       createdAt: DateTime.now(),
     );
 
-    // 3. Save profile document into Cloud Firestore
     await _firestore
         .collection('users')
         .doc(firebaseUser.uid)
@@ -100,18 +97,16 @@ class AuthService {
     return defaultUser;
   }
 
-  /// Instant Guest Login (crucial for quick evaluator testing)
+  /// Signs in anonymously and reuses the guest's saved profile if available.
   Future<UserModel> signInAsGuest() async {
     final userCredential = await _auth.signInAnonymously();
     final firebaseUser = userCredential.user!;
 
-    // Check if guest profile already exists in Firestore
     final existingProfile = await getUserProfile(firebaseUser.uid);
     if (existingProfile != null) {
       return existingProfile;
     }
 
-    // Create guest profile
     final guestUser = UserModel(
       learning: const LearningProfile.newPlayer(),
       id: firebaseUser.uid,
@@ -171,7 +166,6 @@ class AuthService {
 
   /// Sign in using Google Account
   Future<UserModel> signInWithGoogle() async {
-    // 1. Trigger the interactive Google sign-in flow
     final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
     if (googleUser == null) {
       throw FirebaseAuthException(
@@ -180,23 +174,19 @@ class AuthService {
       );
     }
 
-    // 2. Obtain auth details from the request
     final GoogleSignInAuthentication googleAuth =
         await googleUser.authentication;
 
-    // 3. Create a credential for Firebase
     final OAuthCredential credential = GoogleAuthProvider.credential(
       accessToken: googleAuth.accessToken,
       idToken: googleAuth.idToken,
     );
 
-    // 4. Sign in to Firebase with the Google credential
     final UserCredential userCredential = await _auth.signInWithCredential(
       credential,
     );
     final User firebaseUser = userCredential.user!;
 
-    // 5. Check if user profile exists in Firestore, or create initial one
     final existingProfile = await getUserProfile(firebaseUser.uid);
     if (existingProfile != null) {
       return existingProfile;

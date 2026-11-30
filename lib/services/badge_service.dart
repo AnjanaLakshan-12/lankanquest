@@ -35,7 +35,7 @@ class BadgeService {
     required String userId,
     required String badgeId,
   }) async {
-    if (unlockedBadgeIds.contains(badgeId)) return false; // Already unlocked
+    if (unlockedBadgeIds.contains(badgeId)) return false;
 
     unlockedBadgeIds.add(badgeId);
 
@@ -50,7 +50,6 @@ class BadgeService {
             'unlockedAt': DateTime.now().toIso8601String(),
           });
 
-      // Send royal honor unlocked notification
       await NotificationService().sendNotification(
         userId: userId,
         title: '🏆 New Royal Honor Unlocked!',

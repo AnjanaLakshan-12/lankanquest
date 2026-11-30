@@ -96,7 +96,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                       const SizedBox(height: 32),
 
-                      // Student Name Field
                       const Text(
                         'Full name',
                         style: TextStyle(fontWeight: FontWeight.w500),
@@ -128,7 +127,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                       const SizedBox(height: 16),
 
-                      // Email Field
                       const Text(
                         'Email address',
                         style: TextStyle(fontWeight: FontWeight.w500),
@@ -162,7 +160,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                       const SizedBox(height: 16),
 
-                      // Password Field
                       const Text(
                         'Password',
                         style: TextStyle(fontWeight: FontWeight.w500),
@@ -213,7 +210,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                       const SizedBox(height: 28),
 
-                      // Register Button
                       const Text(
                         'Choose your starting level',
                         style: TextStyle(fontWeight: FontWeight.w700),
@@ -280,7 +276,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                       const SizedBox(height: 24),
 
-                      // Link back to Login
                       Wrap(
                         alignment: WrapAlignment.center,
                         crossAxisAlignment: WrapCrossAlignment.center,

@@ -249,7 +249,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             return CustomScrollView(
               physics: const BouncingScrollPhysics(),
               slivers: [
-                // 1. Clean Header (Title + Unread Badge + Clear All)
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
@@ -313,7 +312,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   ),
                 ),
 
-                // 2. Filter Chips
                 SliverToBoxAdapter(
                   child: Container(
                     height: 38,
@@ -360,7 +358,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   ),
                 ),
 
-                // 3. Empty State
                 if (filtered.isEmpty)
                   SliverFillRemaining(
                     hasScrollBody: false,
@@ -410,7 +407,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     ),
                   )
                 else
-                  // 4. Date-Grouped Notification Cards
                   ..._buildGroupedNotificationSlivers(filtered, user),
 
                 const SliverToBoxAdapter(child: SizedBox(height: 28)),
@@ -426,7 +422,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     List<NotificationModel> notifications,
     UserModel user,
   ) {
-    // Group notifications by date bucket
     final Map<String, List<NotificationModel>> groups = {
       'TODAY': [],
       'YESTERDAY': [],
@@ -444,7 +439,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     for (final entry in groups.entries) {
       if (entry.value.isEmpty) continue;
 
-      // Section Header (TODAY, YESTERDAY, etc.)
       slivers.add(
         SliverToBoxAdapter(
           child: Padding(
@@ -462,7 +456,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         ),
       );
 
-      // Cards inside this bucket
       slivers.add(
         SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -539,7 +532,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           clipBehavior: Clip.antiAlias,
           child: Stack(
             children: [
-              // Blue vertical accent stripe on left edge for unread (matching reference)
               if (isUnread)
                 Positioned(
                   left: 0,
@@ -556,7 +548,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   ),
                 ),
 
-              // Main Card Tap & Body
               InkWell(
                 onTap: () {
                   if (!item.isRead) {
@@ -570,7 +561,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Circular Icon Pod
                       Container(
                         width: 44,
                         height: 44,
@@ -584,12 +574,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       ),
                       const SizedBox(width: 13),
 
-                      // Content Area
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // Header: Title & Time
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -620,7 +608,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                             ),
                             const SizedBox(height: 4),
 
-                            // Description Body
                             Text(
                               item.body,
                               style: const TextStyle(
@@ -632,7 +619,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                               overflow: TextOverflow.ellipsis,
                             ),
 
-                            // Contextual Action Pill (for Duels & Social invites)
                             if (item.type == NotificationType.duelInvite ||
                                 item.type == NotificationType.friendRequest) ...[
                               const SizedBox(height: 8),

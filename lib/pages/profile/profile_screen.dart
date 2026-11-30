@@ -277,7 +277,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 36),
               children: [
-                // 1. Interactive Explorer Hero Dossier Card
                 _InteractiveProfileHeader(
                   user: user,
                   avatar: currentAvatar,
@@ -290,7 +289,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const SizedBox(height: 22),
 
-                // 2. Level Progress & Career Metrics
                 _CareerStatsGrid(
                   user: user,
                   progressFraction: progressFraction,
@@ -302,7 +300,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const SizedBox(height: 24),
 
-                // 3. Showcase Shortcuts (Museum, Badges, Friends, Conservation)
                 const Text(
                   'Your discoveries & friends',
                   style: TextStyle(
@@ -419,7 +416,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const SizedBox(height: 28),
 
-                // 4. Interactive App Preferences & Controls
                 const Text(
                   'App Preferences',
                   style: TextStyle(
@@ -520,7 +516,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const SizedBox(height: 28),
 
-                // 5. Account & Sign Out Actions
                 const Text(
                   'Account Security',
                   style: TextStyle(
@@ -636,7 +631,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const SizedBox(height: 28),
 
-                // 6. Project Version Stamp
                 Center(
                   child: Column(
                     children: const [
@@ -677,9 +671,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Sub-Widgets: Interactive Dossier Header
-// ---------------------------------------------------------------------------
 class _InteractiveProfileHeader extends StatelessWidget {
   const _InteractiveProfileHeader({
     required this.user,
@@ -815,9 +806,6 @@ class _CareerStatsGrid extends StatelessWidget {
   );
 }
 
-// ---------------------------------------------------------------------------
-// Sub-Widgets: Avatar Picker Modal Bottom Sheet
-// ---------------------------------------------------------------------------
 class _AvatarPickerSheet extends StatefulWidget {
   const _AvatarPickerSheet({
     required this.currentUser,
@@ -881,7 +869,6 @@ class _AvatarPickerSheetState extends State<_AvatarPickerSheet> {
           ),
           const SizedBox(height: 20),
 
-          // Avatars Grid
           Flexible(
             child: GridView.builder(
               shrinkWrap: true,

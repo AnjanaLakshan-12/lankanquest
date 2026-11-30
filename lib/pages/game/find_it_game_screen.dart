@@ -133,7 +133,6 @@ class _FindItGameScreenState extends State<FindItGameScreen> {
       _hintDirection = hint;
     });
 
-    // Move map to reveal both points
     _mapController.move(targetPoint, 8.5);
 
     context.read<AuthProvider>().recordGameResult(
@@ -142,7 +141,6 @@ class _FindItGameScreenState extends State<FindItGameScreen> {
       isCorrect,
     );
 
-    // Record answer in Adaptive AI engine
     AdaptiveAiService.recordAnswer(
       category: _currentLocation.category,
       isCorrect: isCorrect,
@@ -277,7 +275,6 @@ class _FindItGameScreenState extends State<FindItGameScreen> {
       ),
       body: Stack(
         children: [
-          // 1. Interactive Guessing Map
           SriLankaMap(
             mapController: _mapController,
             onTap: _onMapTapped,
@@ -287,7 +284,6 @@ class _FindItGameScreenState extends State<FindItGameScreen> {
                 userAgentPackageName: 'com.lankaquest.lankanquest',
               ),
 
-              // Circle tolerance around target (revealed after submission)
               if (_hasSubmitted)
                 CircleLayer(
                   circles: [
@@ -302,10 +298,8 @@ class _FindItGameScreenState extends State<FindItGameScreen> {
                   ],
                 ),
 
-              // Markers
               MarkerLayer(
                 markers: [
-                  // Player's Guess Marker
                   if (_guessedPoint != null)
                     Marker(
                       point: _guessedPoint!,
@@ -318,7 +312,6 @@ class _FindItGameScreenState extends State<FindItGameScreen> {
                       ),
                     ),
 
-                  // Actual Target Marker (revealed after submission)
                   if (_hasSubmitted)
                     Marker(
                       point: targetPoint,
@@ -351,7 +344,6 @@ class _FindItGameScreenState extends State<FindItGameScreen> {
             ],
           ),
 
-          // 2. Mission Header Banner
           SafeArea(
             child: Container(
               margin: const EdgeInsets.all(12),
@@ -446,7 +438,6 @@ class _FindItGameScreenState extends State<FindItGameScreen> {
             ),
           ),
 
-          // 3. Bottom Action / Results Panel
           Positioned(
             bottom: 0,
             left: 0,
@@ -513,7 +504,6 @@ class _FindItGameScreenState extends State<FindItGameScreen> {
         : 0;
     final totalXp = 100 + speedBonus;
 
-    // Find the next location in sequence
     final currentIndex = sriLankaLocations.indexWhere(
       (l) => l.id == _currentLocation.id,
     );
@@ -602,7 +592,6 @@ class _FindItGameScreenState extends State<FindItGameScreen> {
           const SizedBox(height: 14),
         ],
 
-        // Action Buttons Row
         Row(
           children: [
             if (!_isSuccess) ...[
@@ -628,7 +617,6 @@ class _FindItGameScreenState extends State<FindItGameScreen> {
                 ),
               ),
             ] else ...[
-              // If success and there is a next location
               if (nextLocation != null) ...[
                 Expanded(
                   flex: 2,
@@ -659,7 +647,6 @@ class _FindItGameScreenState extends State<FindItGameScreen> {
                   ),
                 ),
               ] else ...[
-                // All 4 locations completed!
                 Expanded(
                   child: ElevatedButton.icon(
                     onPressed: () => Navigator.pop(context),

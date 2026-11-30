@@ -24,8 +24,7 @@ class AdaptiveAiService {
     if (isCorrect) _correct[category] = (_correct[category] ?? 0) + 1;
   }
 
-  /// In-app Adaptive Learning Engine:
-  /// Analyzes strengths & weaknesses and generates personalized quest recommendations.
+  /// Recommends a location in the category with the lowest session accuracy.
   AiRecommendationModel generatePersonalizedRecommendation(
     List<LocationModel> locations,
   ) {
@@ -43,7 +42,6 @@ class AdaptiveAiService {
         suggestedDifficulty: 'Getting started',
       );
     }
-    // 1. Identify weakest and strongest categories
     LocationCategory weakestCategory = accuracy.keys.first;
     LocationCategory strongestCategory = accuracy.keys.first;
 
@@ -61,13 +59,11 @@ class AdaptiveAiService {
       }
     });
 
-    // 2. Select flagship location for the weakest category
     final recommendedLocation = locations.firstWhere(
       (loc) => loc.category == weakestCategory,
       orElse: () => locations.first,
     );
 
-    // 3. Compute Adaptive Difficulty
     String difficulty;
     if (lowestAcc < 0.50) {
       difficulty = 'Beginner / Guided';
@@ -77,7 +73,6 @@ class AdaptiveAiService {
       difficulty = 'Mastery / Advanced';
     }
 
-    // 4. Generate dynamic pedagogical advice
     final advice = _generateCoachingMessage(
       strongest: _getCategoryLabel(strongestCategory),
       strongestPct: (highestAcc * 100).toInt(),

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../config/app_colors.dart';
 
-/// Shared surfaces and hierarchy for the periwinkle-and-mint interface.
 class QuestCard extends StatelessWidget {
   const QuestCard({
     super.key,
@@ -92,11 +91,6 @@ class QuestPill extends StatelessWidget {
   );
 }
 
-/// Unified, high-polish navigation and showcase row used consistently
-/// across Home, Profile, and Discovery screens.
-///
-/// Features a canonical squircle icon badge (44x44, 14px radius),
-/// consistent typography, and chevron affordance.
 class QuestNavRow extends StatelessWidget {
   const QuestNavRow({
     super.key,

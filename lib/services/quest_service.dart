@@ -182,7 +182,6 @@ class QuestService {
     quest.isClaimed = true;
     if (earnedXp == 0) return 0;
     try {
-      // Notify user in activity feed
       await NotificationService().sendNotification(
         userId: userId,
         title: '📜 Quest Claimed: ${quest.title}',
@@ -222,16 +221,12 @@ class QuestService {
           final diffDays = today.difference(lastActiveDate).inDays;
 
           if (diffDays == 1) {
-            // Logged in consecutive day!
             updatedStreak = currentStreak + 1;
           } else if (diffDays > 1) {
-            // Missed a day, streak resets to 1
             updatedStreak = 1;
           }
-          // If diffDays == 0, already logged in today, keep current streak
         }
       } else {
-        // First recorded login
         updatedStreak = currentStreak > 0 ? currentStreak : 1;
       }
 
