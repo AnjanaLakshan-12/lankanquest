@@ -214,8 +214,11 @@ class _ArDiscoveryScreenState extends State<ArDiscoveryScreen> {
   Widget _buildViewer(BuildContext context) {
     // Only reached after the bundled model has been checked.
     final modelSource = 'assets/models/${widget.location.arModel}';
-    final showMission =
-        widget.location.arModel != LocationModel.daladaMaligawaArModel;
+    final showMission = switch (widget.location.arModel) {
+      LocationModel.daladaMaligawaArModel ||
+      LocationModel.galViharaArModel => false,
+      _ => true,
+    };
 
     return Scaffold(
       appBar: AppBar(
