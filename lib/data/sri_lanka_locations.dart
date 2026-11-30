@@ -88,8 +88,7 @@ final List<LocationModel> defaultStarterLocations = [
     description:
         'Located in the royal palace complex of the former Kingdom of Kandy, Sri Dalada Maligawa houses the sacred Tooth Relic of the Buddha and is the centre of the annual Esala Perahera.',
     difficulty: 'Easy',
-    imageUrl:
-        'https://images.unsplash.com/photo-1586861635167-e5223aadc9fe?auto=format&fit=crop&w=800&q=80',
+    imageUrl: 'assets/images/daladamaligawa.jpg',
     arModel: LocationModel.daladaMaligawaArModel,
   ),
 
@@ -125,8 +124,7 @@ final List<LocationModel> defaultStarterLocations = [
     description:
         'The Great Stupa built by King Dutugemunu around 140 BCE. Standing over 100 meters tall, its gleaming white dome and elephant wall remain among the most revered monuments of ancient Anuradhapura.',
     difficulty: 'Easy',
-    imageUrl:
-        'https://images.unsplash.com/photo-1628102491629-778571d893a3?auto=format&fit=crop&w=800&q=80',
+    imageUrl: 'assets/images/ruwanweli_saya.jpg',
   ),
 
   // 8. Archaeology / Birthplace of Buddhism in Sri Lanka
@@ -143,8 +141,7 @@ final List<LocationModel> defaultStarterLocations = [
     description:
         'A sacred mountain peak near Anuradhapura revered as the site where Mahinda Thera met King Devanampiya Tissa in 247 BCE, marking the introduction of Buddhism to Sri Lanka.',
     difficulty: 'Medium',
-    imageUrl:
-        'https://images.unsplash.com/photo-1589308078059-be1415eab4c3?auto=format&fit=crop&w=800&q=80',
+    imageUrl: 'assets/images/mihinthale.jpg',
   ),
 
   // 9. Archaeology / Polonnaruwa Rock Temple
@@ -161,8 +158,7 @@ final List<LocationModel> defaultStarterLocations = [
     description:
         'A magnificent rock temple in Polonnaruwa carved from a single granite cliff, featuring four monumental Buddha images in seated, standing, and reclining postures.',
     difficulty: 'Medium',
-    imageUrl:
-        'https://images.unsplash.com/photo-1588598198321-9735fd52455b?auto=format&fit=crop&w=800&q=80',
+    imageUrl: 'assets/images/galviharaya.jpg',
   ),
 
   // 10. Rivers & Lakes / Longest River
@@ -179,8 +175,7 @@ final List<LocationModel> defaultStarterLocations = [
     description:
         'At 335 km, the Mahaweli is the longest river in Sri Lanka. Flowing from the central highlands to Trincomalee Bay, it has sustained ancient kingdoms, royal gardens, and modern agriculture for millennia.',
     difficulty: 'Hard',
-    imageUrl:
-        'https://images.unsplash.com/photo-1544644181-1484b3fdfc62?auto=format&fit=crop&w=800&q=80',
+    imageUrl: 'assets/images/mahaweliganga.jpg',
   ),
 ];
 

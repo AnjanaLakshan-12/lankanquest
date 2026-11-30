@@ -9,6 +9,16 @@ void main() {
       'Sri Padaya': 'sripadaya.jpg',
       'Parakrama Samudraya': 'parakrama_samudraya.jpg',
       'Parakrama Samudra': 'parakrama_samudraya.jpg',
+      'Sri Dalada Maligawa': 'daladamaligawa.jpg',
+      'Temple of the Sacred Tooth Relic': 'daladamaligawa.jpg',
+      'Ruwanwelisaya': 'ruwanweli_saya.jpg',
+      'Ruwanweli Maha Seya': 'ruwanweli_saya.jpg',
+      'Mihintale': 'mihinthale.jpg',
+      'Mihinthale': 'mihinthale.jpg',
+      'Gal Vihara': 'galviharaya.jpg',
+      'Gal Viharaya': 'galviharaya.jpg',
+      'Mahaweli River (Peradeniya)': 'mahaweliganga.jpg',
+      'Mahaweli Ganga': 'mahaweliganga.jpg',
     };
     for (final entry in photos.entries) {
       final location = LocationModel.fromMap({

@@ -1,6 +1,6 @@
 import 'difficulty_model.dart';
 
-enum MatchStatus { waiting, playing, completed }
+enum MatchStatus { waiting, playing, completed, cancelled }
 
 class MatchModel {
   final String id;
@@ -82,6 +82,8 @@ class MatchModel {
         return MatchStatus.playing;
       case 'completed':
         return MatchStatus.completed;
+      case 'cancelled':
+        return MatchStatus.cancelled;
       default:
         return MatchStatus.waiting;
     }
@@ -114,6 +116,7 @@ class MatchPlayerModel {
   final String name;
   final int score;
   final bool hasAnswered;
+  final bool hasLeft;
   final DateTime joinedAt;
 
   const MatchPlayerModel({
@@ -121,6 +124,7 @@ class MatchPlayerModel {
     required this.name,
     this.score = 0,
     this.hasAnswered = false,
+    this.hasLeft = false,
     required this.joinedAt,
   });
 
@@ -130,6 +134,7 @@ class MatchPlayerModel {
       name: map['name'] as String? ?? 'Explorer',
       score: (map['score'] as num?)?.toInt() ?? 0,
       hasAnswered: map['hasAnswered'] as bool? ?? false,
+      hasLeft: map['hasLeft'] as bool? ?? false,
       joinedAt: map['joinedAt'] != null
           ? DateTime.tryParse(map['joinedAt'].toString()) ?? DateTime.now()
           : DateTime.now(),
@@ -141,6 +146,7 @@ class MatchPlayerModel {
       'name': name,
       'score': score,
       'hasAnswered': hasAnswered,
+      if (hasLeft) 'hasLeft': true,
       'joinedAt': joinedAt.toIso8601String(),
     };
   }

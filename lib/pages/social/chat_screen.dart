@@ -109,10 +109,7 @@ class _ChatScreenState extends State<ChatScreen> {
       Navigator.push(
         context,
         MaterialPageRoute<void>(
-          builder: (_) => MatchLobbyScreen(
-            matchId: match.id,
-            isHost: match.hostId == currentUser.id,
-          ),
+          builder: (_) => MatchLobbyScreen(matchId: match.id),
         ),
       );
     } catch (e) {
@@ -160,10 +157,7 @@ class _ChatScreenState extends State<ChatScreen> {
       Navigator.push(
         context,
         MaterialPageRoute<void>(
-          builder: (_) => MatchLobbyScreen(
-            matchId: match.id,
-            isHost: match.hostId == currentUser.id,
-          ),
+          builder: (_) => MatchLobbyScreen(matchId: match.id),
         ),
       );
     } catch (e) {

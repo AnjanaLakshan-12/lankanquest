@@ -7,33 +7,68 @@ import '../../models/match_model.dart';
 import '../../services/multiplayer_service.dart';
 import '../../state/auth_provider.dart';
 
-class MultiplayerResultsScreen extends StatelessWidget {
+class MultiplayerResultsScreen extends StatefulWidget {
   final String matchId;
+  final MultiplayerService service;
 
-  const MultiplayerResultsScreen({super.key, required this.matchId});
+  const MultiplayerResultsScreen({
+    super.key,
+    required this.matchId,
+    required this.service,
+  });
+
+  @override
+  State<MultiplayerResultsScreen> createState() =>
+      _MultiplayerResultsScreenState();
+}
+
+class _MultiplayerResultsScreenState extends State<MultiplayerResultsScreen> {
+  late var _standings = widget.service.loadFinalStandings(widget.matchId);
 
   @override
   Widget build(BuildContext context) {
-    final multiplayerService = MultiplayerService();
-
     final authProvider = context.read<AuthProvider>();
     final currentUserId = authProvider.currentUser?.id ?? '';
 
     return Scaffold(
       body: SafeArea(
-        child: StreamBuilder<List<MatchPlayerModel>>(
-          stream: multiplayerService.streamMatchPlayers(matchId),
+        child: FutureBuilder<List<MatchPlayerModel>>(
+          future: _standings,
           builder: (context, snapshot) {
-            final players = snapshot.data ?? [];
+            if (snapshot.hasError) {
+              return Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('Could not load the final standings.'),
+                    TextButton(
+                      onPressed: () => setState(() {
+                        _standings = widget.service.loadFinalStandings(
+                          widget.matchId,
+                        );
+                      }),
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
+              );
+            }
+            final players = snapshot.data;
 
-            if (players.isEmpty) {
+            if (players == null) {
               return const Center(
                 child: CircularProgressIndicator(color: AppColors.onMint),
               );
             }
 
-            final winner = players.first;
-            final isWinner = winner.id == currentUserId;
+            final ranked = players.where((player) => !player.hasLeft).toList();
+            final ranks = <int, int>{};
+            for (final (index, player) in ranked.indexed) {
+              ranks.putIfAbsent(player.score, () => index + 1);
+            }
+            final winner = ranked.firstOrNull;
+            final isTie = ranked.length > 1 && ranked[1].score == winner!.score;
+            final isWinner = winner?.id == currentUserId;
 
             return Padding(
               padding: const EdgeInsets.all(20.0),
@@ -42,7 +77,7 @@ class MultiplayerResultsScreen extends StatelessWidget {
                 children: [
                   const SizedBox(height: 10),
                   Text(
-                    isWinner ? 'You won' : 'Match results',
+                    isWinner && !isTie ? 'You won' : 'Match results',
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: AppColors.goldInk,
@@ -50,7 +85,12 @@ class MultiplayerResultsScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Champion: ${winner.name} (${winner.score} pts)',
+                    switch (winner) {
+                      null => 'No winner',
+                      _ when isTie =>
+                        'Tie for first place (${winner.score} pts)',
+                      _ => 'Winner: ${winner.name} (${winner.score} pts)',
+                    },
                     style: const TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 14,
@@ -78,7 +118,9 @@ class MultiplayerResultsScreen extends StatelessWidget {
                       itemBuilder: (context, index) {
                         final player = players[index];
                         final isMe = player.id == currentUserId;
-                        final rank = index + 1;
+                        final rank = player.hasLeft
+                            ? null
+                            : ranks[player.score];
 
                         Color rankColor;
                         if (rank == 1) {
@@ -111,7 +153,7 @@ class MultiplayerResultsScreen extends StatelessWidget {
                           child: Row(
                             children: [
                               Text(
-                                '#$rank',
+                                rank == null ? '—' : '#$rank',
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
@@ -135,7 +177,7 @@ class MultiplayerResultsScreen extends StatelessWidget {
                               const SizedBox(width: 14),
                               Expanded(
                                 child: Text(
-                                  '${player.name} ${isMe ? "(You)" : ""}',
+                                  '${player.name}${isMe ? ' (You)' : ''}${player.hasLeft ? ' · Left match' : ''}',
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 14,

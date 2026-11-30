@@ -6,72 +6,138 @@ import '../../models/match_model.dart';
 import '../../services/multiplayer_service.dart';
 import '../../state/auth_provider.dart';
 import 'multiplayer_battle_screen.dart';
+import 'multiplayer_results_screen.dart';
 
 class MatchLobbyScreen extends StatefulWidget {
   final String matchId;
-  final bool isHost;
+  final MultiplayerService? service;
 
-  const MatchLobbyScreen({
-    super.key,
-    required this.matchId,
-    required this.isHost,
-  });
+  const MatchLobbyScreen({super.key, required this.matchId, this.service});
 
   @override
   State<MatchLobbyScreen> createState() => _MatchLobbyScreenState();
 }
 
 class _MatchLobbyScreenState extends State<MatchLobbyScreen> {
-  final MultiplayerService _multiplayerService = MultiplayerService();
+  late final _multiplayerService = widget.service ?? MultiplayerService();
+  late final _matchStream = _multiplayerService.streamMatch(widget.matchId);
+  late final _playersStream = _multiplayerService.streamMatchPlayers(
+    widget.matchId,
+  );
   bool _isStarting = false;
+  bool _isLeaving = false;
+  bool _isNavigating = false;
 
   void _startMatch() async {
+    final user = context.read<AuthProvider>().currentUser;
+    if (user == null || _isStarting || _isLeaving) return;
     setState(() => _isStarting = true);
-    await _multiplayerService.startMatch(widget.matchId);
+    try {
+      await _multiplayerService.startMatch(widget.matchId, user.id);
+    } catch (_) {
+      if (mounted) _showMessage('Could not start the match. Try again.');
+    } finally {
+      if (mounted) setState(() => _isStarting = false);
+    }
   }
 
   void _leaveLobby() async {
-    final authProvider = context.read<AuthProvider>();
-    final userId = authProvider.currentUser?.id ?? '';
-    await _multiplayerService.leaveMatch(
-      matchId: widget.matchId,
-      userId: userId,
-    );
-    if (mounted) {
-      Navigator.pop(context);
+    if (_isLeaving || _isNavigating) return;
+    final user = context.read<AuthProvider>().currentUser;
+    setState(() => _isLeaving = true);
+    try {
+      if (user != null) {
+        await _multiplayerService.leaveMatch(
+          matchId: widget.matchId,
+          userId: user.id,
+        );
+      }
+      if (mounted) Navigator.pop(context);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _isLeaving = false);
+      _showMessage('Could not leave the lobby. Try again.');
     }
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
   Widget build(BuildContext context) {
+    final userId = context.watch<AuthProvider>().currentUser?.id;
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _leaveLobby();
+      },
+      child: _buildLobby(userId),
+    );
+  }
+
+  AppBar _buildAppBar() => AppBar(
+    title: const Text('Match Lobby'),
+    leading: IconButton(
+      icon: const Icon(Icons.arrow_back_rounded),
+      tooltip: 'Leave lobby',
+      onPressed: _isLeaving ? null : _leaveLobby,
+    ),
+  );
+
+  Widget _buildLobby(String? userId) {
     return StreamBuilder<MatchModel?>(
-      stream: _multiplayerService.streamMatch(widget.matchId),
+      stream: _matchStream,
       builder: (context, matchSnapshot) {
         final match = matchSnapshot.data;
+        final isHost = userId != null && match?.hostId == userId;
 
-        // When match starts, automatically transition all players to battle screen
-        if (match != null && match.status == MatchStatus.playing) {
+        if (!_isLeaving &&
+            !_isNavigating &&
+            match != null &&
+            match.status != MatchStatus.waiting) {
+          _isNavigating = true;
           WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted) return;
+            if (match.status == MatchStatus.cancelled) {
+              _showMessage('The lobby was closed.');
+              Navigator.pop(context);
+              return;
+            }
             Navigator.pushReplacement(
               context,
               MaterialPageRoute(
-                builder: (_) => MultiplayerBattleScreen(
-                  matchId: widget.matchId,
-                  isHost: widget.isHost,
-                ),
+                builder: (_) => match.status == MatchStatus.completed
+                    ? MultiplayerResultsScreen(
+                        matchId: widget.matchId,
+                        service: _multiplayerService,
+                      )
+                    : MultiplayerBattleScreen(
+                        matchId: widget.matchId,
+                        service: _multiplayerService,
+                      ),
               ),
             );
           });
         }
 
-        return Scaffold(
-          appBar: AppBar(
-            title: const Text('Match Lobby'),
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back_rounded),
-              onPressed: _leaveLobby,
+        if (matchSnapshot.hasError ||
+            (match == null &&
+                matchSnapshot.connectionState == ConnectionState.active)) {
+          return Scaffold(
+            appBar: _buildAppBar(),
+            body: Center(
+              child: Text(
+                matchSnapshot.hasError
+                    ? 'Could not connect to the match lobby.'
+                    : 'This lobby is no longer available.',
+              ),
             ),
-          ),
+          );
+        }
+        return Scaffold(
+          appBar: _buildAppBar(),
           body: Padding(
             padding: const EdgeInsets.all(20.0),
             child: Column(
@@ -165,17 +231,26 @@ class _MatchLobbyScreenState extends State<MatchLobbyScreen> {
                 // Real-time Players List
                 Expanded(
                   child: StreamBuilder<List<MatchPlayerModel>>(
-                    stream: _multiplayerService.streamMatchPlayers(
-                      widget.matchId,
-                    ),
+                    stream: _playersStream,
                     builder: (context, playersSnapshot) {
-                      final players = playersSnapshot.data ?? [];
+                      if (playersSnapshot.hasError) {
+                        return const Center(
+                          child: Text('Could not load the player list.'),
+                        );
+                      }
+                      final players = playersSnapshot.data;
 
-                      if (players.isEmpty) {
+                      if (players == null) {
                         return const Center(
                           child: CircularProgressIndicator(
                             color: AppColors.goldInk,
                           ),
+                        );
+                      }
+
+                      if (players.isEmpty) {
+                        return const Center(
+                          child: Text('No players in this lobby.'),
                         );
                       }
 
@@ -231,7 +306,9 @@ class _MatchLobbyScreenState extends State<MatchLobbyScreen> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        player.name,
+                                        player.id == userId
+                                            ? '${player.name} (You)'
+                                            : player.name,
                                         style: const TextStyle(
                                           fontWeight: FontWeight.bold,
                                           fontSize: 15,
@@ -281,9 +358,9 @@ class _MatchLobbyScreenState extends State<MatchLobbyScreen> {
                 ),
 
                 // Host Start Button / Guest Waiting Indicator
-                if (widget.isHost) ...[
+                if (isHost) ...[
                   ElevatedButton(
-                    onPressed: _isStarting ? null : _startMatch,
+                    onPressed: _isStarting || _isLeaving ? null : _startMatch,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,

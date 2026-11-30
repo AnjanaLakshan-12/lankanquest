@@ -34,15 +34,14 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
   void _createRoom() async {
     final authProvider = context.read<AuthProvider>();
     final user = authProvider.currentUser;
-    final userId = user?.id ?? 'guest_${DateTime.now().millisecondsSinceEpoch}';
-    final userName = user?.name ?? 'Host Explorer';
+    if (user == null) return;
 
     setState(() => _isCreating = true);
 
     try {
       final match = await _multiplayerService.createMatch(
-        hostId: userId,
-        hostName: userName,
+        hostId: user.id,
+        hostName: user.name,
         totalRounds: _selectedRounds,
         category: _selectedCategory,
         gameMode: _selectedGameMode,
@@ -53,9 +52,7 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
 
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(
-          builder: (_) => MatchLobbyScreen(matchId: match.id, isHost: true),
-        ),
+        MaterialPageRoute(builder: (_) => MatchLobbyScreen(matchId: match.id)),
       );
     } catch (e) {
       if (!mounted) return;
