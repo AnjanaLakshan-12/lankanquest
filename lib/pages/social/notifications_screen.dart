@@ -121,10 +121,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               Navigator.push(
                 context,
                 MaterialPageRoute<void>(
-                  builder: (_) => MatchLobbyScreen(
-                    matchId: match.id,
-                    isHost: match.hostId == currentUser.id,
-                  ),
+                  builder: (_) => MatchLobbyScreen(matchId: match.id),
                 ),
               );
             }

@@ -21,9 +21,7 @@ void main() {
         } catch (e) {
           debugPrint('Firebase initialization notice: $e');
           if (Firebase.apps.isEmpty) {
-            try {
-              await Firebase.initializeApp();
-            } catch (_) {}
+            await Firebase.initializeApp();
           }
         }
       },

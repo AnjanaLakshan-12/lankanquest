@@ -24,12 +24,12 @@ import 'multiplayer_results_screen.dart';
 
 class MultiplayerBattleScreen extends StatefulWidget {
   final String matchId;
-  final bool isHost;
+  final MultiplayerService service;
 
   const MultiplayerBattleScreen({
     super.key,
     required this.matchId,
-    required this.isHost,
+    required this.service,
   });
 
   @override
@@ -38,17 +38,30 @@ class MultiplayerBattleScreen extends StatefulWidget {
 }
 
 class _MultiplayerBattleScreenState extends State<MultiplayerBattleScreen> {
+  static const _scoreSyncGraceSeconds = 5;
   final MapController _mapController = MapController();
-  final MultiplayerService _multiplayerService = MultiplayerService();
+  MultiplayerService get _multiplayerService => widget.service;
+  late final _matchStream = _multiplayerService.streamMatch(widget.matchId);
+  late final _playersStream = _multiplayerService.streamMatchPlayers(
+    widget.matchId,
+  );
 
   LatLng? _guessedPoint;
   bool _hasSubmitted = false;
+  bool _isSavingScore = false;
+  bool _scoreSaveFailed = false;
+  bool _isAdvancing = false;
+  bool _isLeaving = false;
+  bool _isConfirmingLeave = false;
+  bool _isNavigating = false;
   int _earnedRoundScore = 0;
   double _distanceKm = 0.0;
   int _remainingSeconds = 30;
   Timer? _timer;
   int _lastSyncedRound = 0;
+  int _lastMapRound = 0;
   Difficulty _difficulty = Difficulty.intermediate;
+  bool get _canCloseUnanswered => _remainingSeconds <= -_scoreSyncGraceSeconds;
 
   String? _selectedAnswer;
   String? _feedbackSubtitle;
@@ -61,17 +74,15 @@ class _MultiplayerBattleScreenState extends State<MultiplayerBattleScreen> {
 
   void _startRoundTimer(MatchModel match) {
     _timer?.cancel();
-    _remainingSeconds =
-        match.gameMode == 'map' ? _difficulty.mapSeconds : _difficulty.photoSeconds;
+    _remainingSeconds = match.gameMode == 'map'
+        ? _difficulty.mapSeconds
+        : _difficulty.photoSeconds;
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_remainingSeconds > 0) {
-        setState(() => _remainingSeconds--);
-      } else {
-        _timer?.cancel();
-        if (!_hasSubmitted) {
-          _submitTimeout(match);
-        }
+      setState(() => _remainingSeconds--);
+      if (_remainingSeconds == 0 && !_hasSubmitted) {
+        _submitTimeout(match);
       }
+      if (_canCloseUnanswered) timer.cancel();
     });
   }
 
@@ -80,12 +91,7 @@ class _MultiplayerBattleScreenState extends State<MultiplayerBattleScreen> {
     _earnedRoundScore = 0;
     _feedbackSubtitle = 'Time ran out!';
     setState(() => _hasSubmitted = true);
-    final userId = context.read<AuthProvider>().currentUser?.id ?? 'guest';
-    await _multiplayerService.submitRoundScore(
-      matchId: widget.matchId,
-      userId: userId,
-      roundScore: 0,
-    );
+    await _saveRoundScore(match.currentRound);
   }
 
   void _onMapTapped(TapPosition tapPosition, LatLng point) {
@@ -93,23 +99,14 @@ class _MultiplayerBattleScreenState extends State<MultiplayerBattleScreen> {
     setState(() => _guessedPoint = point);
   }
 
-  void _submitGuess({bool timeExpired = false}) async {
+  void _submitGuess() async {
     if (_hasSubmitted) return;
-    if (timeExpired) _earnedRoundScore = 0;
-    _timer?.cancel();
-
-    final authProvider = context.read<AuthProvider>();
-    final userId = authProvider.currentUser?.id ?? 'guest';
 
     setState(() {
       _hasSubmitted = true;
     });
 
-    await _multiplayerService.submitRoundScore(
-      matchId: widget.matchId,
-      userId: userId,
-      roundScore: _earnedRoundScore,
-    );
+    await _saveRoundScore(_lastSyncedRound);
   }
 
   Future<void> _submitChoice({
@@ -118,15 +115,15 @@ class _MultiplayerBattleScreenState extends State<MultiplayerBattleScreen> {
     required String feedbackSubtitle,
   }) async {
     if (_hasSubmitted) return;
-    _timer?.cancel();
     if (isCorrect) {
       FeedbackService.victoryPulse();
     } else {
       FeedbackService.errorAlert();
     }
 
-    final speedBonus =
-        _remainingSeconds >= _difficulty.photoSeconds / 2 ? 20 : 0;
+    final speedBonus = _remainingSeconds >= _difficulty.photoSeconds / 2
+        ? 20
+        : 0;
     final roundScore = isCorrect ? (100 + speedBonus) : 0;
 
     setState(() {
@@ -136,20 +133,102 @@ class _MultiplayerBattleScreenState extends State<MultiplayerBattleScreen> {
       _feedbackSubtitle = feedbackSubtitle;
     });
 
-    final userId = context.read<AuthProvider>().currentUser?.id ?? 'guest';
-    await _multiplayerService.submitRoundScore(
-      matchId: widget.matchId,
-      userId: userId,
-      roundScore: roundScore,
-    );
+    await _saveRoundScore(_lastSyncedRound);
   }
 
-  void _onNextRound(MatchModel match) async {
-    await _multiplayerService.advanceToNextRound(
-      matchId: widget.matchId,
-      currentRound: match.currentRound,
-      totalRounds: match.totalRounds,
+  Future<void> _saveRoundScore(int round) async {
+    final userId = context.read<AuthProvider>().currentUser?.id;
+    if (userId == null || _isSavingScore || _isLeaving) return;
+    setState(() {
+      _isSavingScore = true;
+      _scoreSaveFailed = false;
+    });
+    try {
+      await _multiplayerService.submitRoundScore(
+        matchId: widget.matchId,
+        userId: userId,
+        round: round,
+        roundScore: _earnedRoundScore,
+      );
+    } catch (_) {
+      if (mounted && _lastSyncedRound == round) {
+        setState(() => _scoreSaveFailed = true);
+      }
+    } finally {
+      if (mounted && _lastSyncedRound == round) {
+        setState(() => _isSavingScore = false);
+      }
+    }
+  }
+
+  Future<void> _onNextRound(MatchModel match) async {
+    if (_isAdvancing || _isLeaving) return;
+    final userId = context.read<AuthProvider>().currentUser?.id;
+    if (userId == null) return;
+    setState(() => _isAdvancing = true);
+    try {
+      final advanced = await _multiplayerService.advanceToNextRound(
+        matchId: widget.matchId,
+        userId: userId,
+        currentRound: match.currentRound,
+        allowUnanswered: _canCloseUnanswered,
+      );
+      if (mounted && !advanced) _showMessage('Waiting for the round to sync.');
+    } catch (_) {
+      if (mounted) _showMessage('Could not advance the match. Try again.');
+    } finally {
+      if (mounted) setState(() => _isAdvancing = false);
+    }
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _confirmLeave() async {
+    if (_isLeaving || _isConfirmingLeave || _isNavigating) return;
+    _isConfirmingLeave = true;
+    final leave = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Leave match?'),
+        content: const Text('You’ll forfeit your place in this match.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Keep playing'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Leave match'),
+          ),
+        ],
+      ),
     );
+    if (!mounted) return;
+    _isConfirmingLeave = false;
+    if (leave != true) {
+      setState(() {});
+      return;
+    }
+
+    final userId = context.read<AuthProvider>().currentUser?.id;
+    setState(() => _isLeaving = true);
+    try {
+      if (userId != null) {
+        await _multiplayerService.leaveMatch(
+          matchId: widget.matchId,
+          userId: userId,
+        );
+      }
+      if (mounted) Navigator.pop(context);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _isLeaving = false);
+      if (_hasSubmitted && !_isSavingScore) _saveRoundScore(_lastSyncedRound);
+      _showMessage('Could not leave the match. Try again.');
+    }
   }
 
   LocationModel _getLocationForRound(MatchModel match) {
@@ -180,7 +259,9 @@ class _MultiplayerBattleScreenState extends State<MultiplayerBattleScreen> {
     MatchModel match,
     LocationModel target,
   ) {
-    final rng = Random(target.id.hashCode ^ match.id.hashCode ^ match.currentRound);
+    final rng = Random(
+      target.id.hashCode ^ match.id.hashCode ^ match.currentRound,
+    );
     final distractors =
         sriLankaLocations.where((l) => l.id != target.id).toList()
           ..shuffle(rng);
@@ -197,28 +278,59 @@ class _MultiplayerBattleScreenState extends State<MultiplayerBattleScreen> {
     final authProvider = context.watch<AuthProvider>();
     final currentUserId = authProvider.currentUser?.id ?? '';
 
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _confirmLeave();
+      },
+      child: _buildBattle(currentUserId),
+    );
+  }
+
+  Widget _buildBattle(String currentUserId) {
     return StreamBuilder<MatchModel?>(
-      stream: _multiplayerService.streamMatch(widget.matchId),
+      stream: _matchStream,
       builder: (context, matchSnapshot) {
         final match = matchSnapshot.data;
 
-        if (match != null && match.status == MatchStatus.completed) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (!mounted) return;
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(
-                builder: (_) =>
-                    MultiplayerResultsScreen(matchId: widget.matchId),
-              ),
-            );
-          });
-        }
-
-        if (match == null) {
-          return const Scaffold(
+        if (match == null || match.status != MatchStatus.playing) {
+          if (match != null &&
+              !_isNavigating &&
+              !_isLeaving &&
+              !_isConfirmingLeave &&
+              match.status != MatchStatus.waiting) {
+            _isNavigating = true;
+            _timer?.cancel();
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!mounted) return;
+              if (match.status == MatchStatus.cancelled) {
+                Navigator.pop(context);
+                return;
+              }
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => MultiplayerResultsScreen(
+                    matchId: widget.matchId,
+                    service: _multiplayerService,
+                  ),
+                ),
+              );
+            });
+          }
+          return Scaffold(
+            appBar: AppBar(
+              automaticallyImplyLeading: false,
+              title: const Text('Multiplayer match'),
+              actions: [_buildLeaveButton()],
+            ),
             body: Center(
-              child: CircularProgressIndicator(color: AppColors.onMint),
+              child: matchSnapshot.hasError
+                  ? const Text('Could not connect to the match.')
+                  : match == null &&
+                        matchSnapshot.connectionState == ConnectionState.active
+                  ? const Text('This match is no longer available.')
+                  : const CircularProgressIndicator(color: AppColors.onMint),
             ),
           );
         }
@@ -227,15 +339,14 @@ class _MultiplayerBattleScreenState extends State<MultiplayerBattleScreen> {
         if (match.currentRound != _lastSyncedRound) {
           _lastSyncedRound = match.currentRound;
           _hasSubmitted = false;
+          _isSavingScore = false;
+          _scoreSaveFailed = false;
           _guessedPoint = null;
           _selectedAnswer = null;
           _feedbackSubtitle = null;
           _earnedRoundScore = 0;
           _distanceKm = 0.0;
           _startRoundTimer(match);
-          if (match.gameMode == 'map' && match.currentRound > 1) {
-            _mapController.move(const LatLng(7.8731, 80.7718), 7.6);
-          }
         }
 
         return Scaffold(
@@ -246,7 +357,7 @@ class _MultiplayerBattleScreenState extends State<MultiplayerBattleScreen> {
             ),
             actions: [
               Container(
-                margin: const EdgeInsets.only(right: 16),
+                margin: const EdgeInsets.only(right: 4),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
                   vertical: 6,
@@ -273,7 +384,7 @@ class _MultiplayerBattleScreenState extends State<MultiplayerBattleScreen> {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      '${_remainingSeconds}s',
+                      '${max(0, _remainingSeconds)}s',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         color: _remainingSeconds <= 10
@@ -284,94 +395,35 @@ class _MultiplayerBattleScreenState extends State<MultiplayerBattleScreen> {
                   ],
                 ),
               ),
+              _buildLeaveButton(),
             ],
           ),
-          body: switch (match.gameMode) {
-            'photo' => _buildPhotoBattle(match, currentUserId),
-            'kingdomQuiz' => _buildKingdomQuizBattle(match, currentUserId),
-            _ => _buildMapBattle(match, currentUserId),
-          },
-        );
-      },
-    );
-  }
-
-  Widget _buildLiveScoreboard(String currentUserId) {
-    return StreamBuilder<List<MatchPlayerModel>>(
-      stream: _multiplayerService.streamMatchPlayers(widget.matchId),
-      builder: (context, playersSnapshot) {
-        final players = playersSnapshot.data ?? [];
-        if (players.isEmpty) return const SizedBox.shrink();
-
-        return Container(
-          height: 38,
-          margin: const EdgeInsets.symmetric(horizontal: 12),
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            itemCount: players.length,
-            itemBuilder: (context, idx) {
-              final p = players[idx];
-              final isMe = p.id == currentUserId;
-
-              return Container(
-                margin: const EdgeInsets.only(right: 8),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
+          body: StreamBuilder<List<MatchPlayerModel>>(
+            stream: _playersStream,
+            builder: (context, snapshot) {
+              final players = snapshot.data
+                  ?.where((player) => !player.hasLeft)
+                  .toList();
+              if (players == null) {
+                return Center(
+                  child: snapshot.hasError
+                      ? const Text('Could not load the player list.')
+                      : const CircularProgressIndicator(),
+                );
+              }
+              final scoreboard = _buildLiveScoreboard(players, currentUserId);
+              final canAdvance =
+                  players.isNotEmpty &&
+                  players.every((player) => player.hasAnswered);
+              return switch (match.gameMode) {
+                'photo' => _buildPhotoBattle(match, scoreboard, canAdvance),
+                'kingdomQuiz' => _buildKingdomQuizBattle(
+                  match,
+                  scoreboard,
+                  canAdvance,
                 ),
-                decoration: BoxDecoration(
-                  color: isMe
-                      ? AppColors.primaryLight.withValues(alpha: 0.25)
-                      : AppColors.surface.withValues(alpha: 0.9),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: isMe
-                        ? AppColors.primaryLight
-                        : AppColors.surfaceElevated,
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Text(
-                      p.name,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: isMe ? FontWeight.bold : FontWeight.w500,
-                        color: isMe
-                            ? AppColors.primaryLight
-                            : AppColors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.onMint.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Text(
-                        '${p.score} pts',
-                        style: const TextStyle(
-                          color: AppColors.goldInk,
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    if (p.hasAnswered) ...[
-                      const SizedBox(width: 4),
-                      const Icon(
-                        Icons.check_circle,
-                        size: 14,
-                        color: AppColors.success,
-                      ),
-                    ],
-                  ],
-                ),
-              );
+                _ => _buildMapBattle(match, scoreboard, canAdvance),
+              };
             },
           ),
         );
@@ -379,14 +431,101 @@ class _MultiplayerBattleScreenState extends State<MultiplayerBattleScreen> {
     );
   }
 
-  Widget _buildPhotoBattle(MatchModel match, String currentUserId) {
+  Widget _buildLeaveButton() => IconButton(
+    tooltip: 'Leave match',
+    icon: const Icon(Icons.logout_rounded),
+    onPressed: _isLeaving || _isNavigating ? null : _confirmLeave,
+  );
+
+  Widget _buildLiveScoreboard(
+    List<MatchPlayerModel> players,
+    String currentUserId,
+  ) {
+    if (players.isEmpty) return const SizedBox.shrink();
+
+    return Container(
+      height: 38,
+      margin: const EdgeInsets.symmetric(horizontal: 12),
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        itemCount: players.length,
+        itemBuilder: (context, idx) {
+          final p = players[idx];
+          final isMe = p.id == currentUserId;
+
+          return Container(
+            margin: const EdgeInsets.only(right: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: isMe
+                  ? AppColors.primaryLight.withValues(alpha: 0.25)
+                  : AppColors.surface.withValues(alpha: 0.9),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: isMe
+                    ? AppColors.primaryLight
+                    : AppColors.surfaceElevated,
+              ),
+            ),
+            child: Row(
+              children: [
+                Text(
+                  p.name,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: isMe ? FontWeight.bold : FontWeight.w500,
+                    color: isMe
+                        ? AppColors.primaryLight
+                        : AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.onMint.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Text(
+                    '${p.score} pts',
+                    style: const TextStyle(
+                      color: AppColors.goldInk,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                if (p.hasAnswered) ...[
+                  const SizedBox(width: 4),
+                  const Icon(
+                    Icons.check_circle,
+                    size: 14,
+                    color: AppColors.success,
+                  ),
+                ],
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildPhotoBattle(
+    MatchModel match,
+    Widget scoreboard,
+    bool canAdvance,
+  ) {
     final target = _getLocationForRound(match);
     final options = _photoOptionsForRound(match, target);
 
     return Column(
       children: [
         const SizedBox(height: 8),
-        _buildLiveScoreboard(currentUserId),
+        scoreboard,
         Expanded(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(16),
@@ -427,11 +566,11 @@ class _MultiplayerBattleScreenState extends State<MultiplayerBattleScreen> {
                       onTap: _hasSubmitted
                           ? null
                           : () => _submitChoice(
-                                isCorrect: isCorrectOption,
-                                selectedValue: opt.id,
-                                feedbackSubtitle:
-                                    'Answer: ${target.name} (${target.district})',
-                              ),
+                              isCorrect: isCorrectOption,
+                              selectedValue: opt.id,
+                              feedbackSubtitle:
+                                  'Answer: ${target.name} (${target.district})',
+                            ),
                       borderRadius: BorderRadius.circular(14),
                       child: Container(
                         padding: const EdgeInsets.all(14),
@@ -440,7 +579,8 @@ class _MultiplayerBattleScreenState extends State<MultiplayerBattleScreen> {
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
                             color: border,
-                            width: _hasSubmitted && (isCorrectOption || isSelected)
+                            width:
+                                _hasSubmitted && (isCorrectOption || isSelected)
                                 ? 2
                                 : 1,
                           ),
@@ -487,6 +627,7 @@ class _MultiplayerBattleScreenState extends State<MultiplayerBattleScreen> {
               child: _buildRoundSubmittedView(
                 match,
                 _feedbackSubtitle ?? target.name,
+                canAdvance,
               ),
             ),
           ),
@@ -494,7 +635,11 @@ class _MultiplayerBattleScreenState extends State<MultiplayerBattleScreen> {
     );
   }
 
-  Widget _buildKingdomQuizBattle(MatchModel match, String currentUserId) {
+  Widget _buildKingdomQuizBattle(
+    MatchModel match,
+    Widget scoreboard,
+    bool canAdvance,
+  ) {
     final question = _getQuestionForRound(match);
     final answers = _quizAnswersForRound(match, question);
     final correctAnswer = question.answers[question.correctIndex];
@@ -502,7 +647,7 @@ class _MultiplayerBattleScreenState extends State<MultiplayerBattleScreen> {
     return Column(
       children: [
         const SizedBox(height: 8),
-        _buildLiveScoreboard(currentUserId),
+        scoreboard,
         Expanded(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(16),
@@ -561,10 +706,10 @@ class _MultiplayerBattleScreenState extends State<MultiplayerBattleScreen> {
                       onTap: _hasSubmitted
                           ? null
                           : () => _submitChoice(
-                                isCorrect: isCorrectOption,
-                                selectedValue: ans,
-                                feedbackSubtitle: question.explanation,
-                              ),
+                              isCorrect: isCorrectOption,
+                              selectedValue: ans,
+                              feedbackSubtitle: question.explanation,
+                            ),
                       borderRadius: BorderRadius.circular(14),
                       child: Container(
                         padding: const EdgeInsets.all(14),
@@ -573,7 +718,8 @@ class _MultiplayerBattleScreenState extends State<MultiplayerBattleScreen> {
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
                             color: border,
-                            width: _hasSubmitted && (isCorrectOption || isSelected)
+                            width:
+                                _hasSubmitted && (isCorrectOption || isSelected)
                                 ? 2
                                 : 1,
                           ),
@@ -620,6 +766,7 @@ class _MultiplayerBattleScreenState extends State<MultiplayerBattleScreen> {
               child: _buildRoundSubmittedView(
                 match,
                 _feedbackSubtitle ?? question.explanation,
+                canAdvance,
               ),
             ),
           ),
@@ -627,7 +774,19 @@ class _MultiplayerBattleScreenState extends State<MultiplayerBattleScreen> {
     );
   }
 
-  Widget _buildMapBattle(MatchModel match, String currentUserId) {
+  Widget _buildMapBattle(MatchModel match, Widget scoreboard, bool canAdvance) {
+    if (_lastMapRound != match.currentRound) {
+      if (_lastMapRound != 0) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted &&
+              !_isNavigating &&
+              _lastSyncedRound == match.currentRound) {
+            _mapController.move(const LatLng(7.8731, 80.7718), 7.6);
+          }
+        });
+      }
+      _lastMapRound = match.currentRound;
+    }
     final targetLocation = _getLocationForRound(match);
     final targetPoint = LatLng(
       targetLocation.latitude,
@@ -640,8 +799,9 @@ class _MultiplayerBattleScreenState extends State<MultiplayerBattleScreen> {
         targetPoint,
       );
       final isCorrect = _distanceKm <= _difficulty.mapToleranceKm;
-      final speedBonus =
-          _remainingSeconds >= _difficulty.mapSeconds / 2 ? 20 : 0;
+      final speedBonus = _remainingSeconds >= _difficulty.mapSeconds / 2
+          ? 20
+          : 0;
       _earnedRoundScore = isCorrect ? (100 + speedBonus) : 0;
     }
 
@@ -753,7 +913,7 @@ class _MultiplayerBattleScreenState extends State<MultiplayerBattleScreen> {
                   ],
                 ),
               ),
-              _buildLiveScoreboard(currentUserId),
+              scoreboard,
             ],
           ),
         ),
@@ -781,6 +941,7 @@ class _MultiplayerBattleScreenState extends State<MultiplayerBattleScreen> {
                   ? _buildRoundSubmittedView(
                       match,
                       'Distance: ${_distanceKm.toStringAsFixed(1)} km from ${targetLocation.name}',
+                      canAdvance,
                     )
                   : _buildGuessControls(targetLocation),
             ),
@@ -819,8 +980,13 @@ class _MultiplayerBattleScreenState extends State<MultiplayerBattleScreen> {
     );
   }
 
-  Widget _buildRoundSubmittedView(MatchModel match, String subtitle) {
+  Widget _buildRoundSubmittedView(
+    MatchModel match,
+    String subtitle,
+    bool canAdvance,
+  ) {
     final isSuccess = _earnedRoundScore > 0;
+    final isHost = context.read<AuthProvider>().currentUser?.id == match.hostId;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -860,9 +1026,21 @@ class _MultiplayerBattleScreenState extends State<MultiplayerBattleScreen> {
           ],
         ),
         const SizedBox(height: 14),
-        if (widget.isHost) ...[
+        if (_isSavingScore)
+          const Text('Saving score…')
+        else if (_scoreSaveFailed)
+          TextButton(
+            onPressed: _isLeaving
+                ? null
+                : () => _saveRoundScore(match.currentRound),
+            child: const Text('Score could not be saved. Retry'),
+          )
+        else if (isHost && (canAdvance || _canCloseUnanswered)) ...[
+          if (!canAdvance) const Text('Unanswered turns score 0 points.'),
           ElevatedButton(
-            onPressed: () => _onNextRound(match),
+            onPressed: _isAdvancing || _isLeaving
+                ? null
+                : () => _onNextRound(match),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
@@ -876,10 +1054,10 @@ class _MultiplayerBattleScreenState extends State<MultiplayerBattleScreen> {
             ),
           ),
         ] else ...[
-          const Row(
+          Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              SizedBox(
+              const SizedBox(
                 width: 14,
                 height: 14,
                 child: CircularProgressIndicator(
@@ -887,10 +1065,18 @@ class _MultiplayerBattleScreenState extends State<MultiplayerBattleScreen> {
                   color: AppColors.goldInk,
                 ),
               ),
-              SizedBox(width: 10),
-              Text(
-                'Waiting for other players & host...',
-                style: TextStyle(color: AppColors.goldInk, fontSize: 14),
+              const SizedBox(width: 10),
+              Flexible(
+                child: Text(
+                  canAdvance
+                      ? 'Waiting for the host…'
+                      : 'Waiting for players to finish the round…',
+                  style: const TextStyle(
+                    color: AppColors.goldInk,
+                    fontSize: 14,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
               ),
             ],
           ),

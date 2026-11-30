@@ -38,16 +38,15 @@ class _JoinMatchScreenState extends State<JoinMatchScreen> {
 
     final authProvider = context.read<AuthProvider>();
     final user = authProvider.currentUser;
-    final userId = user?.id ?? 'guest_${DateTime.now().millisecondsSinceEpoch}';
-    final userName = user?.name ?? 'Explorer';
+    if (user == null) return;
 
     setState(() => _isJoining = true);
 
     try {
       final match = await _multiplayerService.joinMatchWithCode(
         roomCode: code,
-        userId: userId,
-        userName: userName,
+        userId: user.id,
+        userName: user.name,
       );
 
       if (!mounted) return;
@@ -67,9 +66,7 @@ class _JoinMatchScreenState extends State<JoinMatchScreen> {
 
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(
-          builder: (_) => MatchLobbyScreen(matchId: match.id, isHost: false),
-        ),
+        MaterialPageRoute(builder: (_) => MatchLobbyScreen(matchId: match.id)),
       );
     } catch (e) {
       if (!mounted) return;
